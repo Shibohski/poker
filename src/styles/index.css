@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+@import '@fontsource/nunito/400.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
+@import '@fontsource/nunito/900.css';
+
+/*
+ * Design tokens. Components only use the Tailwind names below (bg-felt, text-ink, ...),
+ * so the whole app re-themes by changing these variables.
+ */
+:root {
+  --felt: #0f7a4f;
+  --felt-deep: #0a5a3a;
+  --felt-soft: #dff1e7;
+  --gold: #f5b82e;
+  --gold-deep: #c98d0b;
+  --gold-soft: #fdf0cc;
+  --coral: #e5484d;
+  --coral-deep: #b4262b;
+  --coral-soft: #fde4e4;
+  --teal: #12a594;
+  --sky: #2f80ed;
+  --bg: #fff8ec;
+  --surface: #ffffff;
+  --ink: #1f2a24;
+  --muted: #6b7a72;
+  --line: #e8e0d0;
+  --locked: #d9d3c6;
+  --locked-deep: #b9b2a3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --felt: #1fa36b;
+    --felt-deep: #127a4e;
+    --felt-soft: #173a2b;
+    --gold: #f7c04a;
+    --gold-deep: #c98d0b;
+    --gold-soft: #3a3016;
+    --coral: #f0676b;
+    --coral-deep: #b4262b;
+    --coral-soft: #3d1f20;
+    --bg: #0e1a15;
+    --surface: #16261f;
+    --ink: #f2eee4;
+    --muted: #9aaba2;
+    --line: #26392f;
+    --locked: #2c3d35;
+    --locked-deep: #1e2c26;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --color-felt: var(--felt);
+  --color-felt-deep: var(--felt-deep);
+  --color-felt-soft: var(--felt-soft);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-gold-soft: var(--gold-soft);
+  --color-coral: var(--coral);
+  --color-coral-deep: var(--coral-deep);
+  --color-coral-soft: var(--coral-soft);
+  --color-teal: var(--teal);
+  --color-sky: var(--sky);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-locked: var(--locked);
+  --color-locked-deep: var(--locked-deep);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}

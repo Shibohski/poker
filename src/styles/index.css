@@ -20,6 +20,8 @@
   --coral-soft: #fde4e4;
   --teal: #12a594;
   --sky: #2f80ed;
+  --sky-soft: #e3efff;
+  --teal-soft: #d7f4ee;
   --bg: #fff8ec;
   --surface: #ffffff;
   --ink: #1f2a24;
@@ -45,6 +47,8 @@
     --ink: #f2eee4;
     --muted: #9aaba2;
     --line: #26392f;
+    --sky-soft: #15263d;
+    --teal-soft: #12332c;
     --locked: #2c3d35;
     --locked-deep: #1e2c26;
   }
@@ -63,6 +67,8 @@
   --color-coral-soft: var(--coral-soft);
   --color-teal: var(--teal);
   --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-teal-soft: var(--teal-soft);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-ink: var(--ink);

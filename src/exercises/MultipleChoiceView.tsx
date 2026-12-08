@@ -1,0 +1,50 @@
+import type { MultipleChoice } from '../content/schema'
+import { PlayingCard } from '../components/PlayingCard'
+import { CardRow, ChoiceTile, type ExerciseViewProps, Prompt, SectionLabel } from './common'
+import { cardsLabel, tileState } from './helpers'
+
+export function MultipleChoiceView({ exercise: e, answer, onAnswer, reveal, fourColor }: ExerciseViewProps<MultipleChoice>) {
+  const cardOptions = e.options.every((o) => o.cards)
+  return (
+    <div className="space-y-5">
+      <Prompt>{e.prompt}</Prompt>
+      {(e.cards || e.board) && (
+        <div className="space-y-3">
+          {e.cards && (
+            <div>
+              {e.board && <SectionLabel>Your hand</SectionLabel>}
+              <CardRow cards={e.cards} fourColor={fourColor} size={e.board ? 'md' : e.cards.length > 5 ? 'sm' : 'md'} />
+            </div>
+          )}
+          {e.board && (
+            <div>
+              <SectionLabel>Board</SectionLabel>
+              <CardRow cards={e.board} fourColor={fourColor} />
+            </div>
+          )}
+        </div>
+      )}
+      <div className={cardOptions ? 'grid grid-cols-2 gap-3' : 'space-y-3'} role="group" aria-label="Answers">
+        {e.options.map((o, i) => (
+          <ChoiceTile
+            key={i}
+            testId={`choice-${i}`}
+            state={tileState(i, answer, reveal, e.answer)}
+            onClick={reveal ? undefined : () => onAnswer(i)}
+            label={o.cards ? cardsLabel(o.cards) : undefined}
+          >
+            {o.cards ? (
+              <span className="flex justify-center gap-1">
+                {o.cards.map((c) => (
+                  <PlayingCard key={c} card={c} size="sm" fourColor={fourColor} decorative />
+                ))}
+              </span>
+            ) : (
+              o.text
+            )}
+          </ChoiceTile>
+        ))}
+      </div>
+    </div>
+  )
+}

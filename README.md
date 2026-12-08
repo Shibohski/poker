@@ -11,8 +11,8 @@ It's a mobile-first **PWA**: open it in a phone browser and "Add to Home Screen"
 |---|---|---|
 | 0 | Scaffold: theme, app shell, routing, PWA, test tooling | ✅ done |
 | 1 | Poker engine: evaluator, equity, ranges, positions | ✅ done |
-| 2 | Lesson player + Unit 1 (Hand Rankings) | next |
-| 3 | Game loop: XP, hearts, streaks, path progress, mascot | |
+| 2 | Lesson player + Unit 1 (Hand Rankings) | ✅ done |
+| 3 | Game loop: XP, hearts, streaks, path progress, mascot | next |
 | 4 | Units 2–3 (Positions, Starting Hands) → MVP | |
 | 5 | Practice (spaced repetition), badges, simulated league | |
 
@@ -38,7 +38,10 @@ src/
   engine/       pure-TS poker engine (no React): cards, seeded RNG, hand evaluator,
                 showdown, equity (exact + Monte Carlo), range notation, 6-max positions
   components/   shared UI (AppShell, Button, PlayingCard, RangeGrid, icons)
-  content/      curriculum outline (units → lessons); exercises arrive in Phase 2
+  content/      curriculum outline, lesson content (units/*), content schema, concepts
+  generators/   engine-backed exercise generators (seeded, always solvable)
+  lesson/       lesson builder, grading, session state machine, LessonPlayer UI
+  exercises/    one view per exercise type (multiple choice, pick best hand, …)
   screens/      Path (learning map), EngineLab (/dev/engine playground) + placeholders
   styles/       Tailwind theme tokens (light + dark)
 tests/e2e/      Playwright specs

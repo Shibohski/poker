@@ -10,8 +10,8 @@ test('path → lesson → back, and every tab renders', async ({ page }) => {
   await page.getByRole('link', { name: 'Start lesson: The ladder' }).click()
   await expect(page).toHaveURL(/\/lesson\/u1l1$/)
   await expect(page.getByRole('heading', { name: 'The ladder' })).toBeVisible()
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/02-lesson-placeholder.png` })
-  await page.getByRole('link', { name: 'Back to path' }).click()
+  await page.getByRole('button', { name: 'Quit lesson' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Quit lesson' }).click()
   await expect(page).toHaveURL(/\/$/)
 
   for (const [tab, heading] of [

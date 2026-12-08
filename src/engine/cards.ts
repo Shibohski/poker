@@ -81,6 +81,14 @@ export function cardToString(card: Card): string {
 
 export const cardsToString = (cards: readonly Card[]): string => cards.map(cardToString).join(' ')
 
+/** Display form with suit symbols, e.g. "A♠ 10♥". */
+export function prettyCard(card: Card): string {
+  const rank = rankOf(card)
+  return (rank === 10 ? '10' : RANK_CHARS[rank - 2]) + SUIT_SYMBOLS[suitOf(card)]
+}
+
+export const prettyCards = (cards: readonly Card[]): string => cards.map(prettyCard).join(' ')
+
 export function cardName(card: Card): string {
   return `${rankName(rankOf(card))} of ${SUIT_NAMES[suitOf(card)]}`
 }

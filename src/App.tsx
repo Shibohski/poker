@@ -1,10 +1,10 @@
 import { Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { EngineLab } from './screens/EngineLab'
+import { LessonScreen } from './screens/LessonScreen'
 import { PathScreen } from './screens/PathScreen'
 import {
   LeagueScreen,
-  LessonScreen,
   NotFoundScreen,
   PracticeScreen,
   ProfileScreen,

@@ -1,8 +1,7 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ComingSoon } from '../components/ComingSoon'
 import { buttonClass } from '../components/buttonClass'
-import { DumbbellIcon, GearIcon, SpadeIcon, TrophyIcon, UserIcon } from '../components/icons'
-import { curriculum } from '../content/curriculum'
+import { DumbbellIcon, GearIcon, TrophyIcon, UserIcon } from '../components/icons'
 
 export function PracticeScreen() {
   return (
@@ -60,33 +59,6 @@ export function SettingsScreen() {
       phase="Phase 5"
       items={['Daily XP goal', 'Hearts on/off', 'Sound and 4-color deck', 'Export / import your progress']}
     />
-  )
-}
-
-/** Full-screen lesson route (no tab bar). The lesson player arrives in Phase 2. */
-export function LessonScreen() {
-  const { lessonId } = useParams()
-  const lesson = curriculum.flatMap((u) => u.lessons).find((l) => l.id === lessonId)
-  return (
-    <div className="mx-auto flex min-h-full max-w-md flex-col px-4 py-4">
-      <div className="flex items-center gap-3">
-        <Link to="/" aria-label="Close lesson" className="text-3xl font-black leading-none text-muted">
-          ×
-        </Link>
-        <div className="h-4 flex-1 rounded-full bg-line" />
-      </div>
-      <div className="flex-1">
-        <ComingSoon
-          icon={<SpadeIcon size={40} />}
-          title={lesson?.title ?? 'Lesson not found'}
-          phase="Phase 2"
-          items={['Multiple choice, pick-the-best-hand, hand-vs-hand and build-the-hand exercises', 'Missed questions come back at the end']}
-        />
-      </div>
-      <Link to="/" className={buttonClass('primary', true)}>
-        Back to path
-      </Link>
-    </div>
   )
 }
 

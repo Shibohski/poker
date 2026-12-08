@@ -34,9 +34,12 @@ export interface PlayingCardProps {
   faceDown?: boolean
   /** Visual emphasis: part of the best hand, selected by the player, or de-emphasised. */
   tone?: 'normal' | 'highlight' | 'selected' | 'dim'
+  /** Hide from assistive tech when a parent (e.g. a button) already names the card. */
+  decorative?: boolean
 }
 
-export function PlayingCard({ card, size = 'md', fourColor = false, faceDown = false, tone = 'normal' }: PlayingCardProps) {
+export function PlayingCard({ card, size = 'md', fourColor = false, faceDown = false, tone = 'normal', decorative = false }: PlayingCardProps) {
+  const a11y = decorative ? { 'aria-hidden': true } : { role: 'img' }
   const toneClass = {
     normal: '',
     highlight: 'ring-3 ring-gold rounded-[12%]',
@@ -46,7 +49,7 @@ export function PlayingCard({ card, size = 'md', fourColor = false, faceDown = f
 
   if (faceDown || card === undefined) {
     return (
-      <svg viewBox="0 0 50 70" className={`${SIZES[size]} shrink-0 drop-shadow-sm transition`} role="img" aria-label="Face-down card">
+      <svg viewBox="0 0 50 70" className={`${SIZES[size]} shrink-0 drop-shadow-sm transition`} {...a11y} aria-label="Face-down card">
         <rect x="1" y="1" width="48" height="68" rx="6" fill="#0F7A4F" stroke="#0A5A3A" strokeWidth="2" />
         <rect x="6" y="6" width="38" height="58" rx="3" fill="none" stroke="#F5B82E" strokeWidth="1.5" strokeDasharray="3 2.5" />
         <SuitShape suit={0} x={17} y={27} size={16} color="#F5B82E" />
@@ -63,8 +66,8 @@ export function PlayingCard({ card, size = 'md', fourColor = false, faceDown = f
     <svg
       viewBox="0 0 50 70"
       className={`${SIZES[size]} shrink-0 drop-shadow-sm transition ${toneClass}`}
-      role="img"
-      aria-label={cardName(card)}
+      {...a11y}
+      aria-label={decorative ? undefined : cardName(card)}
     >
       <rect x="1" y="1" width="48" height="68" rx="6" fill="#FFFFFF" stroke="#D9D3C6" strokeWidth="1.5" />
       <text

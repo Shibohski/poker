@@ -14,7 +14,7 @@ It's a mobile-first **PWA**: open it in a phone browser and "Add to Home Screen"
 | 2 | Lesson player + Unit 1 (Hand Rankings) | ✅ done |
 | 3 | Game loop: XP, hearts, streaks, path progress, mascot | ✅ done |
 | 4 | Units 2–3 (Positions, Starting Hands) → MVP | ✅ done |
-| 5 | Practice (spaced repetition), badges, simulated league | next |
+| 5 | Practice (spaced repetition), badges, simulated league, profile, settings | ✅ done |
 
 ## Stack
 
@@ -43,9 +43,10 @@ src/
   generators/   engine-backed exercise generators (seeded, always solvable)
   lesson/       lesson builder, grading, session state machine, LessonPlayer UI
   exercises/    one view per exercise type (multiple choice, pick best hand, …)
-  game/         pure game rules: XP, levels, hearts, streak + freezes, daily goal, path unlocks, sounds
+  game/         pure game rules: XP, levels, hearts, streak + freezes, daily goal, path unlocks, sounds,
+                spaced repetition (srs.ts), badges, simulated league, backups, save migrations
   store/        Zustand progress store persisted to IndexedDB (localStorage / memory fallback)
-  screens/      Onboarding, Path (learning map), Lesson, EngineLab (/dev/engine) + placeholders
+  screens/      Onboarding, Path, Lesson, Practice, League, Profile, Settings, EngineLab (/dev/engine)
   styles/       Tailwind theme tokens (light + dark)
 tests/e2e/      Playwright specs
 ```
@@ -68,7 +69,17 @@ table, pick a seat, sort (drag or arrow buttons) and range picks. Each unit ends
   **streak freeze** (max 2), spent automatically on a missed day. Nothing can be bought.
 - **Hearts**: 5 max, −1 per wrong lesson answer, +1 every 4 hours or per practice session; can be switched off.
 - **Levels**: level 2 at 60 XP, each further level needs ×1.25 more.
-- Progress is saved locally in IndexedDB; the app asks the browser to persist storage.
+- **Spaced repetition**: every concept has a memory half-life (`strength = 2^(−hours / halfLife)`);
+  spaced correct answers double it, wrong answers halve it (4 hours to 60 days). Practice builds 10 questions
+  from your weakest concepts; finished lessons whose skills fade show a dumbbell "review" node on the path.
+- **Practice** never costs hearts and earns one back (+5 XP, +5 if perfect).
+- **Badges**: 11 achievements (first lesson, flawless, streaks, units, night owl, comeback…).
+- **Practice League**: a weekly table of you plus 14 simulated rivals with seeded personalities.
+  Top 3 promote, bottom 3 demote through Penny → Nickel → Quarter → Silver → Gold → Diamond. XP only.
+- **Reminders** (in-app): streak at risk, skills fading, out of hearts.
+- Progress is saved locally in IndexedDB (the app asks the browser to persist storage). Settings can
+  export/import a JSON backup; the welcome screen can restore one on a new device. Saves are versioned
+  and migrated (`migrateProgress`).
 
 ## Poker engine
 

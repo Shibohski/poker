@@ -22,8 +22,11 @@ export function LessonComplete({
   hero,
   xp,
   extra,
+  heading,
 }: {
   title: string
+  /** Overrides the "Lesson complete!" headline. */
+  heading?: string
   summary: LessonSummary
   onContinue: () => void
   /** Mascot or illustration. */
@@ -37,7 +40,7 @@ export function LessonComplete({
       <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 text-center">
         {hero}
         <motion.h1 initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-4 text-3xl font-black text-gold-deep">
-          {perfect ? 'Perfect lesson!' : 'Lesson complete!'}
+          {heading ?? (perfect ? 'Perfect lesson!' : 'Lesson complete!')}
         </motion.h1>
         <p className="mt-1 font-bold text-muted">{title}</p>
         <div className="mt-8 flex w-full max-w-md gap-3">

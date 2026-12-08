@@ -7,13 +7,11 @@ import { AppShell } from './components/AppShell'
 import { EngineLab } from './screens/EngineLab'
 import { LessonScreen } from './screens/LessonScreen'
 import { PathScreen } from './screens/PathScreen'
-import {
-  LeagueScreen,
-  NotFoundScreen,
-  PracticeScreen,
-  ProfileScreen,
-  SettingsScreen,
-} from './screens/placeholders'
+import { LeagueScreen } from './screens/LeagueScreen'
+import { NotFoundScreen } from './screens/placeholders'
+import { PracticeScreen, PracticeSessionScreen } from './screens/PracticeScreen'
+import { ProfileScreen } from './screens/ProfileScreen'
+import { SettingsScreen } from './screens/SettingsScreen'
 
 function Splash() {
   return (
@@ -53,6 +51,7 @@ export function App() {
         <Route path="settings" element={<SettingsScreen />} />
       </Route>
       <Route path="lesson/:lessonId" element={<LessonScreen />} />
+      <Route path="practice/session" element={<PracticeSessionScreen />} />
       <Route path="dev/engine" element={<EngineLab />} />
       <Route path="*" element={<NotFoundScreen />} />
     </Routes>

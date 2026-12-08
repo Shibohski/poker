@@ -16,7 +16,7 @@ test('path → lesson → back, and every tab renders', async ({ page }) => {
 
   for (const [tab, heading] of [
     ['Practice', 'Practice'],
-    ['League', 'Practice League'],
+    ['League', 'Penny League'],
     ['Profile', 'Your profile'],
   ] as const) {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: tab }).click()

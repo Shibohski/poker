@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Bandit } from '../components/Bandit'
 import { buttonClass } from '../components/buttonClass'
-import { BoltIcon, FlameIcon, HeartIcon, StarIcon } from '../components/icons'
+import { BoltIcon, FlameIcon, HeartIcon, StarIcon, TrophyIcon } from '../components/icons'
+import { badgeById } from '../game/badges'
 import { msUntilNextHeart, type HeartsState } from '../game/hearts'
 import { formatCountdown } from '../game/path'
 import type { Rewards } from '../game/progress'
@@ -36,6 +37,10 @@ export function RewardList({ rewards, freezes }: { rewards: Rewards; freezes: nu
       </RewardLine>,
     )
   if (rewards.levelUp) lines.push(<RewardLine key="level" icon={<StarIcon size={22} />} tone="text-felt">Level {rewards.levelUp} reached!</RewardLine>)
+  for (const id of rewards.badges) {
+    const b = badgeById(id)
+    if (b) lines.push(<RewardLine key={id} icon={<TrophyIcon size={22} />} tone="text-gold-deep">Badge earned: {b.title}</RewardLine>)
+  }
   if (rewards.heartGained) lines.push(<RewardLine key="heart" icon={<HeartIcon size={22} />} tone="text-coral">+1 heart for practising</RewardLine>)
   if (!lines.length) return null
   return (

@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { type ChangeEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bandit, type Mood } from '../components/Bandit'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../exercises/common'
+import { parseBackup } from '../game/backup'
 import { DAILY_GOALS } from '../game/progress'
 import { useProgressStore } from '../store/progressStore'
 
@@ -24,6 +25,22 @@ export function OnboardingScreen() {
   const [step, setStep] = useState(0)
   const [goal, setGoal] = useState(20)
   const finish = useProgressStore((s) => s.finishOnboarding)
+  const replace = useProgressStore((s) => s.replace)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [restoreError, setRestoreError] = useState<string | null>(null)
+
+  // Returning player on a new device: restore an exported backup instead of starting over.
+  const restore = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      replace({ ...parseBackup(await file.text()), onboarded: true })
+      navigate('/', { replace: true })
+    } catch (err) {
+      setRestoreError(err instanceof SyntaxError ? "That file isn't valid JSON." : (err as Error).message)
+    }
+  }
   const navigate = useNavigate()
   const { mood, title, body } = STEPS[step]
 
@@ -62,6 +79,19 @@ export function OnboardingScreen() {
           <Button block onClick={next}>
             {step === 0 ? "Let's go" : step === 1 ? 'Continue' : 'Start learning'}
           </Button>
+          {step === 0 && (
+            <>
+              <button type="button" onClick={() => fileRef.current?.click()} className="mt-3 w-full py-1.5 text-sm font-extrabold uppercase tracking-wide text-felt">
+                Restore from a backup
+              </button>
+              <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={restore} data-testid="restore-file" />
+              {restoreError && (
+                <p role="alert" className="mt-2 text-center text-sm font-bold text-coral">
+                  {restoreError}
+                </p>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

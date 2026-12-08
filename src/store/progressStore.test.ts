@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { newProgress } from '../game/progress'
-import type { LessonSummary } from '../lesson/LessonPlayer'
+import type { LessonSummary } from '../lesson/session'
 import { useProgressStore } from './progressStore'
 
 const T0 = new Date(2026, 5, 1, 9).getTime()

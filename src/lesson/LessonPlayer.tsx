@@ -7,15 +7,9 @@ import { CheckIcon, HeartIcon } from '../components/icons'
 import { CardRow } from '../exercises/common'
 import { ExerciseView } from '../exercises/ExerciseView'
 import { type Answer, grade, type Grade, initialAnswer, isAnswerComplete } from './grade'
-import { accuracy, advance, type AttemptLog, currentItem, exerciseCount, progress, type SessionState, startSession, submit } from './session'
+import { accuracy, advance, type AttemptLog, currentItem, type LessonSummary, exerciseCount, progress, type SessionState, startSession, submit } from './session'
 
-export interface LessonSummary {
-  accuracy: number
-  mistakes: number
-  exercises: number
-  durationMs: number
-  log: AttemptLog[]
-}
+export type { LessonSummary } from './session'
 
 interface Props {
   items: LessonItem[]

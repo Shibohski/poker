@@ -3,7 +3,8 @@ import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
 import { del, get, set } from 'idb-keyval'
 import { loseHeart } from '../game/hearts'
-import { applySession, newProgress, type Progress, PROGRESS_VERSION, refreshProgress, type Rewards, type SessionResult, type Settings } from '../game/progress'
+import { applySession, migrateProgress, newProgress, type Progress, PROGRESS_VERSION, refreshProgress, type Rewards, type SessionResult, type Settings } from '../game/progress'
+import { recordAnswers } from '../game/srs'
 
 /** IndexedDB via idb-keyval; falls back to localStorage, then memory (tests, private modes). */
 const idbStorage: StateStorage = {
@@ -35,10 +36,12 @@ export interface ProgressStore {
   updateSettings: (patch: Partial<Settings>) => void
   /** A wrong answer in a lesson costs a heart (when hearts are enabled). */
   loseHeart: (now?: number) => void
+  /** Update spaced-repetition memory after an answer. */
+  recordAnswer: (concepts: readonly string[], correct: boolean, now?: number) => void
   completeSession: (result: SessionResult, now?: number) => Rewards
   refresh: (now?: number) => void
   /** Replace everything (import / reset). */
-  replace: (progress: Progress) => void
+  replace: (progress: Progress, now?: number) => void
 }
 
 export const STORAGE_KEY = 'felt-progress'
@@ -52,30 +55,31 @@ export const useProgressStore = create<ProgressStore>()(
       updateSettings: (patch) => setState((s) => ({ progress: { ...s.progress, settings: { ...s.progress.settings, ...patch } } })),
       loseHeart: (now = Date.now()) =>
         setState((s) => (s.progress.settings.heartsEnabled ? { progress: { ...s.progress, hearts: loseHeart(s.progress.hearts, now) } } : s)),
+      recordAnswer: (concepts, correct, now = Date.now()) =>
+        setState((s) => ({ progress: { ...s.progress, concepts: recordAnswers(s.progress.concepts, concepts, correct, now) } })),
       completeSession: (result, now = Date.now()) => {
         const { progress, rewards } = applySession(getState().progress, result, now)
         setState({ progress })
         return rewards
       },
       refresh: (now = Date.now()) => setState((s) => ({ progress: refreshProgress(s.progress, now) })),
-      replace: (progress) => setState({ progress }),
+      // Imported or reset progress is settled right away (league week, hearts, streak).
+      replace: (progress, now = Date.now()) => setState({ progress: refreshProgress(progress, now) }),
     }),
     {
       name: STORAGE_KEY,
       version: PROGRESS_VERSION,
       storage: createJSONStorage(pickStorage),
       partialize: (s) => ({ progress: s.progress }),
-      // Tolerate older saves that lack newer fields: fill gaps from defaults.
+      // Tolerate saves that lack newer fields: fill gaps from defaults.
       merge: (persisted, current) => {
-        const saved = (persisted as { progress?: Partial<Progress> } | undefined)?.progress
-        if (!saved) return current
-        const base = newProgress(saved.createdAt)
-        return {
-          ...current,
-          progress: { ...base, ...saved, settings: { ...base.settings, ...saved.settings }, stats: { ...base.stats, ...saved.stats } },
-        }
+        const saved = (persisted as { progress?: Progress } | undefined)?.progress
+        return saved ? { ...current, progress: migrateProgress(saved, PROGRESS_VERSION) } : current
       },
-      migrate: (persisted) => persisted as { progress: Progress },
+      migrate: (persisted, version) => {
+        const saved = (persisted as { progress?: Progress } | undefined)?.progress
+        return { progress: saved ? migrateProgress(saved, version) : newProgress() }
+      },
     },
   ),
 )

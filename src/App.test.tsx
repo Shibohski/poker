@@ -65,7 +65,7 @@ describe('App shell', () => {
     const user = userEvent.setup()
     renderAt('/')
     await user.click(screen.getByRole('link', { name: 'League' }))
-    expect(screen.getByRole('heading', { name: 'Practice League' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Penny League' })).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Practice' }))
     expect(screen.getByRole('heading', { name: 'Practice' })).toBeInTheDocument()
   })

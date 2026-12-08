@@ -5,7 +5,7 @@ import { levelInfo, xpForLevel } from './levels'
 import { applySession, newProgress, refreshProgress, xpToday } from './progress'
 import { emptyStreak, reconcileStreak, recordGoalMet, streakAtRisk } from './streak'
 import { comboBonus, sessionXp } from './xp'
-import type { LessonSummary } from '../lesson/LessonPlayer'
+import type { LessonSummary } from '../lesson/session'
 
 const at = (iso: string) => new Date(iso).getTime()
 const log = (pattern: string) => [...pattern].map((ch, i) => ({ itemId: `i${i}`, concepts: ['c'], correct: ch === '1' }))
@@ -117,7 +117,7 @@ describe('applySession', () => {
     expect(second.rewards.goalJustMet).toBe(true)
     expect(second.rewards.streakExtended).toBe(true)
     expect(second.progress.streak.current).toBe(1)
-    expect(second.progress.stats).toEqual({ sessions: 2, perfectSessions: 1, answers: 12, correct: 11 })
+    expect(second.progress.stats).toMatchObject({ sessions: 2, perfectSessions: 1, answers: 12, correct: 11 })
   })
 
   it('reports level-ups', () => {

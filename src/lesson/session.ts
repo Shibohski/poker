@@ -16,6 +16,15 @@ export interface AttemptLog {
   correct: boolean
 }
 
+/** What a finished lesson or practice session reports. */
+export interface LessonSummary {
+  accuracy: number
+  mistakes: number
+  exercises: number
+  durationMs: number
+  log: AttemptLog[]
+}
+
 export interface SessionState {
   items: LessonItem[]
   /** Indices into `items`; queue[0] is the current item. */

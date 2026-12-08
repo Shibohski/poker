@@ -72,7 +72,11 @@ export interface PlayOptions {
 }
 
 export async function playLesson(page: Page, lessonId: string, seed: number, opts: PlayOptions = {}) {
-  const items = lessonItems(lessonId, seed)
+  await playItems(page, lessonItems(lessonId, seed), opts)
+}
+
+/** Play a list of items exactly as the app shows them. */
+export async function playItems(page: Page, items: LessonItem[], opts: PlayOptions = {}) {
   const queue = items.map((_, i) => i)
   let missed = false
   for (let step = 0; queue.length; step++) {

@@ -45,6 +45,7 @@ export function LessonScreen() {
 
   const progress = useProgress()
   const loseHeart = useProgressStore((s) => s.loseHeart)
+  const recordAnswer = useProgressStore((s) => s.recordAnswer)
   const completeSession = useProgressStore((s) => s.completeSession)
   const { heartsEnabled, soundOn, fourColorDeck } = progress.settings
   const hearts = testOut ? TEST_OUT_LIVES - mistakes : heartsEnabled ? progress.hearts.count : null
@@ -87,6 +88,7 @@ export function LessonScreen() {
 
   const onAttempt = (log: AttemptLog) => {
     if (soundOn) playSound(log.correct ? 'correct' : 'wrong')
+    recordAnswer(log.concepts, log.correct)
     if (log.correct) return
     if (testOut) setMistakes((m) => m + 1)
     else loseHeart()

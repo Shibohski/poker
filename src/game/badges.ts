@@ -37,6 +37,8 @@ export const BADGES: BadgeDef[] = [
   { id: 'unit-u4', title: 'Odds Maker', description: 'Complete Unit 4: Pot Odds & Outs', icon: 'trophy', earned: unitDone('u4') },
   { id: 'unit-u5', title: 'Board Reader', description: 'Complete Unit 5: Postflop Basics', icon: 'trophy', earned: unitDone('u5') },
   { id: 'unit-u6', title: 'Bluff Artist', description: 'Complete Unit 6: Bluffing', icon: 'trophy', earned: unitDone('u6') },
+  { id: 'unit-u7', title: 'People Reader', description: 'Complete Unit 7: Reading Opponents', icon: 'trophy', earned: unitDone('u7') },
+  { id: 'unit-u8', title: 'Steady Hands', description: 'Complete Unit 8: Bankroll & Mindset', icon: 'trophy', earned: unitDone('u8') },
   { id: 'practice-5', title: 'Gym Rat', description: 'Finish 5 practice sessions', icon: 'dumbbell', earned: (p) => p.stats.practiceSessions >= 5 },
   { id: 'xp-500', title: 'Stacking Chips', description: 'Earn 500 XP in total', icon: 'bolt', earned: (p) => p.xp.total >= 500 },
   {

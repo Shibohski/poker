@@ -29,6 +29,13 @@ export const CONCEPTS = {
   'bluff.selection': 'Choosing bluffs',
   'bluff.semi': 'Semi-bluffs',
   'bluff.blockers': 'Blockers',
+  'reads.types': 'Player types',
+  'reads.adjust': 'Adjusting to opponents',
+  'reads.sizing': 'Bet-sizing tells',
+  'mind.variance': 'Variance',
+  'mind.bankroll': 'Bankroll basics',
+  'mind.tilt': 'Handling tilt',
+  'mind.discipline': 'Discipline & healthy play',
 } as const satisfies Record<string, string>
 
 export type KnownConcept = keyof typeof CONCEPTS

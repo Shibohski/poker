@@ -7,7 +7,7 @@ const settle = (page: Page) => page.waitForTimeout(450)
 test('play a 5-hand match against a bot with coaching', async ({ page }) => {
   test.setTimeout(120_000)
   await onboard(page)
-  await page.getByRole('link', { name: 'Practice' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Practice' }).click()
   await page.getByTestId('play-card').click()
   await expect(page.getByRole('heading', { name: 'Play a match' })).toBeVisible()
   if (SHOTS) await settle(page).then(() => page.screenshot({ path: `${SHOTS}/p7-01-lobby.png` }))

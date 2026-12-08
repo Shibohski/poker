@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { curriculum, type LessonOutline, type UnitOutline } from '../content/curriculum'
 import { useState } from 'react'
+import { buttonClass } from '../components/buttonClass'
 import { CheckIcon, DumbbellIcon, LockIcon, StarIcon, TrophyIcon } from '../components/icons'
 import { dateKey } from '../game/dates'
 import { lessonStatuses, type NodeStatus, unitStatus } from '../game/path'
@@ -145,17 +146,32 @@ export function PathScreen() {
       {available.map((unit) => (
         <UnitSection key={unit.id} unit={unit} statuses={statuses} review={review} />
       ))}
-      <section className="mt-8 rounded-2xl border-2 border-dashed border-line p-4">
-        <h2 className="text-sm font-extrabold uppercase tracking-widest text-muted">Coming later</h2>
-        <ul className="mt-2 space-y-1.5">
-          {upcoming.map((u) => (
-            <li key={u.id} className="flex items-baseline gap-2 text-muted">
-              <span className="font-black">{u.number}.</span>
-              <span className="font-bold">{u.title}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {upcoming.length > 0 ? (
+        <section className="mt-8 rounded-2xl border-2 border-dashed border-line p-4">
+          <h2 className="text-sm font-extrabold uppercase tracking-widest text-muted">Coming later</h2>
+          <ul className="mt-2 space-y-1.5">
+            {upcoming.map((u) => (
+              <li key={u.id} className="flex items-baseline gap-2 text-muted">
+                <span className="font-black">{u.number}.</span>
+                <span className="font-bold">{u.title}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <section className="mt-8 rounded-2xl border-2 border-dashed border-line p-4 text-center" data-testid="path-end">
+          <h2 className="font-black">End of the path</h2>
+          <p className="mt-1 text-sm text-muted">Keep your skills sharp with Practice, and put them to work in a match.</p>
+          <div className="mt-3 flex justify-center gap-2">
+            <Link to="/practice" className={buttonClass('ghost', false, '!min-h-10 !py-2 !text-sm')}>
+              Practice
+            </Link>
+            <Link to="/practice/play" className={buttonClass('primary', false, '!min-h-10 !py-2 !text-sm')}>
+              Play a match
+            </Link>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

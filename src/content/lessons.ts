@@ -6,6 +6,8 @@ import { unit3 } from './units/unit3'
 import { unit4 } from './units/unit4'
 import { unit5 } from './units/unit5'
 import { unit6 } from './units/unit6'
+import { unit7 } from './units/unit7'
+import { unit8 } from './units/unit8'
 
 /** Lesson id → item sources, for every lesson that has content. */
 export const LESSON_CONTENT: Record<string, ItemSource[]> = {
@@ -15,6 +17,8 @@ export const LESSON_CONTENT: Record<string, ItemSource[]> = {
   ...unit4,
   ...unit5,
   ...unit6,
+  ...unit7,
+  ...unit8,
 }
 
 export interface LessonRef {

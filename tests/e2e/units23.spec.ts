@@ -5,7 +5,7 @@ import { answer, lessonItems, onboard, playLesson, wrongChoice } from './helpers
 const SHOTS = process.env.SCREENSHOT_DIR
 const settle = (page: Page) => page.waitForTimeout(450)
 
-for (const unit of ['u2', 'u3', 'u4', 'u5', 'u6']) {
+for (const unit of ['u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8']) {
   test(`every ${unit} lesson can be completed`, async ({ page }) => {
     test.setTimeout(150_000)
     for (const id of [`${unit}l1`, `${unit}l2`, `${unit}l3`, `${unit}l4`, `${unit}cp`]) {
@@ -112,4 +112,36 @@ test('screenshots of units 5 and 6', async ({ page }) => {
       },
     })
   }
+})
+
+test('screenshots of units 7 and 8', async ({ page }) => {
+  test.skip(!SHOTS, 'only when collecting screenshots')
+  test.setTimeout(150_000)
+  const shots: [lesson: string, name: string, id: string][] = [
+    ['u7l1', 'p9-01-player-type', 'playerTypeQuiz-'],
+    ['u7l4', 'p9-02-vs-gulp', 'u7l4-gulp'],
+    ['u8l2', 'p9-03-bankroll', 'stakeForRoll-'],
+    ['u8l4', 'p9-04-healthy-play', 'u8l4-tip'],
+  ]
+  for (const [lesson, name, id] of shots) {
+    const items = lessonItems(lesson, 3)
+    const target = items.findIndex((it) => it.id.startsWith(id))
+    await page.goto(`/lesson/${lesson}?seed=3`)
+    await playLesson(page, lesson, 3, {
+      onScreen: async (step, stage) => {
+        if (step !== target) return
+        await settle(page)
+        await page.screenshot({ path: `${SHOTS}/${name}-${stage}.png` })
+      },
+    })
+  }
+})
+
+test('the path ends with a practice / play card once every unit is out', async ({ page }) => {
+  await onboard(page)
+  await expect(page.locator('section[data-unit-status]')).toHaveCount(8)
+  const end = page.getByTestId('path-end')
+  await end.scrollIntoViewIfNeeded()
+  await expect(end.getByRole('link', { name: 'Play a match' })).toBeVisible()
+  if (SHOTS) await settle(page).then(() => page.screenshot({ path: `${SHOTS}/p9-05-path-end.png` }))
 })

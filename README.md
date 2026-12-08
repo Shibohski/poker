@@ -18,6 +18,7 @@ It's a mobile-first **PWA**: open it in a phone browser and "Add to Home Screen"
 | 6 | Unit 4: Pot Odds & Outs | ✅ done |
 | 7 | Play a match vs a bot, with a coach | ✅ done |
 | 8 | Units 5–6: Postflop Basics, Bluffing | ✅ done |
+| 9 | Units 7–8: Reading Opponents, Bankroll & Mindset | ✅ done |
 
 ## Hosting (GitHub Pages)
 
@@ -78,7 +79,10 @@ Unit 5 (Postflop Basics) generates flops and hands and classifies them from the 
 hand you hold (set, two pair, overpair, top pair, weaker pair, flush draw, nothing). Unit 6 (Bluffing)
 generates break-even maths (`bet ÷ (pot + bet)`), bluff-or-give-up spots against a stated fold rate, and
 nut-flush blocker questions. Strategy questions (c-bets, value vs protection, choosing bluffs) are
-hand-written. Hand-written multiple-choice options are shuffled per lesson (`fixedOrder` keeps e.g.
+hand-written. Unit 7 (Reading Opponents) generates VPIP/PFR stats from non-overlapping bands for four player
+types (the same types as the Play bots) and the matching adjustment. Unit 8 (Bankroll & Mindset)
+generates buy-in and 20-buy-in-guideline questions in play chips, and closes with healthy-play
+habits and a note on getting help if gambling stops being fun. Hand-written multiple-choice options are shuffled per lesson (`fixedOrder` keeps e.g.
 Fold / Call in place).
 
 Exercise types: multiple choice, pick the best hand, hand vs hand, build the hand, fold/call/raise at a
@@ -107,7 +111,7 @@ pot odds. It's a rule of thumb, not a solver. A match earns 5 XP (+5 with no mis
   spaced correct answers double it, wrong answers halve it (4 hours to 60 days). Practice builds 10 questions
   from your weakest concepts; finished lessons whose skills fade show a dumbbell "review" node on the path.
 - **Practice** never costs hearts and earns one back (+5 XP, +5 if perfect).
-- **Badges**: 14 achievements (first lesson, flawless, streaks, units, night owl, comeback…).
+- **Badges**: 16 achievements (first lesson, flawless, streaks, units, night owl, comeback…).
 - **Practice League**: a weekly table of you plus 14 simulated rivals with seeded personalities.
   Top 3 promote, bottom 3 demote through Penny → Nickel → Quarter → Silver → Gold → Diamond. XP only.
 - **Reminders** (in-app): streak at risk, skills fading, out of hearts.

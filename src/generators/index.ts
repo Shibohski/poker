@@ -4,6 +4,8 @@ import type { OpenPosition } from '../content/ranges/6max-100bb'
 import { callOrFold, countOuts, potOdds, ruleOf24 } from './odds'
 import { boardTexture, madeHandQuiz } from './postflop'
 import { bluffOrGiveUp, breakevenQuiz, nutBlocker } from './bluffing'
+import { adjustmentQuiz, playerTypeQuiz } from './reads'
+import { buyInCount, stakeForRoll } from './bankroll'
 import { actingOrder, nameSeat, potSize, seatName, whoActs, whoHasPosition } from './positions'
 import { buildHand, findTheNuts, handVsHand, type HandVsHandMode, nameTheHand, type NameTheHandParams, pickBestHand, sortCategories, whichBeats } from './rankings'
 import { comboQuiz, dominationQuiz, facingOpen, handFamily, handNotation, openOrFold, openPercentQuiz, rangeCells, sortOpenWidth } from './starting'
@@ -50,4 +52,10 @@ export const GENERATORS: Record<string, Generator> = {
   breakevenQuiz: (rng) => breakevenQuiz(rng),
   bluffOrGiveUp: (rng) => bluffOrGiveUp(rng),
   nutBlocker: (rng) => nutBlocker(rng),
+  // Unit 7: reading opponents
+  playerTypeQuiz: (rng) => playerTypeQuiz(rng),
+  adjustmentQuiz: (rng) => adjustmentQuiz(rng),
+  // Unit 8: bankroll & mindset
+  buyInCount: (rng) => buyInCount(rng),
+  stakeForRoll: (rng) => stakeForRoll(rng),
 }

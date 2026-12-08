@@ -2,6 +2,7 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PlayingCard } from '../components/PlayingCard'
 import { RangeGrid } from '../components/RangeGrid'
+import { Bandit, type Mood } from '../components/Bandit'
 import {
   type Card,
   calculateEquity,
@@ -231,6 +232,16 @@ export function EngineLab() {
         <EquityLab />
         <RangeLab />
         <PositionsLab />
+        <Section title="Bandit's moods">
+          <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold text-muted" data-testid="moods">
+            {(['idle', 'happy', 'thinking', 'sad', 'celebrate'] as Mood[]).map((m) => (
+              <div key={m}>
+                <Bandit mood={m} size={96} />
+                <p>{m}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
       </div>
     </div>
   )

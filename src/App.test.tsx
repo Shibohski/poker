@@ -2,8 +2,13 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from './App'
+import { newProgress } from './game/progress'
+import { useProgressStore } from './store/progressStore'
+
+const onboarded = () => ({ ...newProgress(), onboarded: true })
+const done = { completions: 1, bestAccuracy: 1, lastCompletedAt: 0 }
 
 function renderAt(path: string) {
   return render(
@@ -14,6 +19,34 @@ function renderAt(path: string) {
 }
 
 describe('App shell', () => {
+  beforeEach(() => useProgressStore.setState({ progress: onboarded() }))
+
+  it('sends first-time visitors to onboarding', async () => {
+    useProgressStore.setState({ progress: newProgress() })
+    const user = userEvent.setup()
+    renderAt('/')
+    expect(screen.getByRole('heading', { name: "Hi, I'm Bandit!" })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: "Let's go" }))
+    await user.click(screen.getByRole('button', { name: /Serious/ }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Start learning' }))
+    expect(screen.getByRole('heading', { name: 'Hand Rankings' })).toBeInTheDocument()
+    expect(useProgressStore.getState().progress.settings.dailyGoalXp).toBe(30)
+  })
+
+  it('completed lessons become replayable and the next one opens', () => {
+    useProgressStore.setState({ progress: { ...onboarded(), lessons: { u1l1: done, u1l2: done } } })
+    renderAt('/')
+    expect(screen.getByRole('link', { name: 'Replay lesson: The ladder' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Start lesson/ })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: /^Start lesson/ })).toHaveAttribute('href', '/lesson/u1l3')
+  })
+
+  it('blocks a lesson when out of hearts', () => {
+    useProgressStore.setState({ progress: { ...onboarded(), hearts: { count: 0, lastRefillAt: Date.now() } } })
+    renderAt('/lesson/u1l1')
+    expect(screen.getByRole('heading', { name: 'Out of hearts' })).toBeInTheDocument()
+  })
   it('shows the learning path with the three MVP units', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { name: 'Hand Rankings' })).toBeInTheDocument()

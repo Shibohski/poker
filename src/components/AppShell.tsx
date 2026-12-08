@@ -1,21 +1,36 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Navigate, NavLink, Outlet } from 'react-router-dom'
+import { xpToday } from '../game/progress'
+import { useProgress } from '../store/progressStore'
 import { BoltIcon, DumbbellIcon, FlameIcon, HeartIcon, MapIcon, TrophyIcon, UserIcon } from './icons'
 
-/** Placeholder stats until the progress store lands in Phase 3. */
-const stats = { streak: 0, hearts: 5, xpToday: 0, dailyGoal: 20 }
-
 function TopBar() {
+  const p = useProgress()
+  const stats = {
+    streak: p.streak.current,
+    hearts: p.settings.heartsEnabled ? p.hearts.count : null,
+    xpToday: xpToday(p),
+    dailyGoal: p.settings.dailyGoalXp,
+  }
+  const goalMet = stats.xpToday >= stats.dailyGoal
   return (
     <header className="shrink-0 border-b-2 border-line bg-bg pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-14 max-w-md items-center justify-between px-4">
-        <span className="flex items-center gap-1 font-black text-[#FF9600]" aria-label={`${stats.streak} day streak`}>
+        <span
+          className={`flex items-center gap-1 font-black ${stats.streak ? 'text-[#FF9600]' : 'text-muted grayscale'}`}
+          aria-label={`${stats.streak} day streak`}
+          data-testid="streak"
+        >
           <FlameIcon size={26} /> {stats.streak}
         </span>
-        <span className="flex items-center gap-1 font-black text-gold-deep" aria-label={`${stats.xpToday} of ${stats.dailyGoal} XP today`}>
-          <BoltIcon size={24} /> {stats.xpToday}/{stats.dailyGoal}
+        <span className="flex items-center gap-1.5 font-black text-gold-deep" aria-label={`${stats.xpToday} of ${stats.dailyGoal} XP today`} data-testid="daily-xp">
+          <BoltIcon size={24} />
+          <span className="h-2.5 w-14 overflow-hidden rounded-full bg-line" aria-hidden>
+            <span className={`block h-full rounded-full ${goalMet ? 'bg-felt' : 'bg-gold'}`} style={{ width: `${Math.min(100, (stats.xpToday / stats.dailyGoal) * 100)}%` }} />
+          </span>
+          {stats.xpToday}/{stats.dailyGoal}
         </span>
-        <span className="flex items-center gap-1 font-black text-coral" aria-label={`${stats.hearts} hearts`}>
-          <HeartIcon size={26} /> {stats.hearts}
+        <span className="flex items-center gap-1 font-black text-coral" aria-label={stats.hearts === null ? 'Hearts off' : `${stats.hearts} hearts`} data-testid="hearts">
+          <HeartIcon size={26} /> {stats.hearts ?? '∞'}
         </span>
       </div>
     </header>
@@ -56,6 +71,8 @@ function BottomNav() {
 }
 
 export function AppShell() {
+  const onboarded = useProgress().onboarded
+  if (!onboarded) return <Navigate to="/welcome" replace />
   return (
     // App-style layout: header and tab bar are pinned; only the middle scrolls.
     <div className="flex h-dvh flex-col">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { isExercise, type LessonItem, type TipItem } from '../content/schema'
+import { Bandit } from '../components/Bandit'
 import { Button } from '../components/Button'
 import { CheckIcon, HeartIcon } from '../components/icons'
 import { CardRow } from '../exercises/common'
@@ -56,8 +57,13 @@ function ProgressBar({ value }: { value: number }) {
 function TipView({ tip }: { tip: TipItem }) {
   return (
     <div className="space-y-4">
-      <p className="text-xs font-extrabold uppercase tracking-widest text-gold-deep">Tip</p>
-      <h2 className="text-2xl font-black leading-tight">{tip.title}</h2>
+      <div className="flex items-end gap-3">
+        <Bandit mood="thinking" size={72} />
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-gold-deep">Tip</p>
+          <h2 className="text-2xl font-black leading-tight">{tip.title}</h2>
+        </div>
+      </div>
       <p className="text-lg leading-relaxed">{tip.body}</p>
       {tip.cards && <CardRow cards={tip.cards} />}
     </div>

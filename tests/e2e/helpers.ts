@@ -10,6 +10,16 @@ export function lessonItems(lessonId: string, seed: number): LessonItem[] {
   return buildItems(LESSON_CONTENT[lessonId], seed)
 }
 
+/** Click through first-run onboarding (picks the default 20 XP goal unless told otherwise). */
+export async function onboard(page: Page, goal?: RegExp) {
+  await page.goto('/')
+  await page.getByRole('button', { name: "Let's go" }).click()
+  if (goal) await page.getByRole('button', { name: goal }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await expect(page.getByRole('heading', { name: 'Hand Rankings' })).toBeVisible()
+}
+
 /** A deliberately wrong answer for a choice-style exercise. */
 export function wrongChoice(e: Exercise): number {
   const right = solve(e) as number

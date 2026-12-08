@@ -1,4 +1,8 @@
+import { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { SpadeIcon } from './components/icons'
+import { useHydrated, useProgressStore } from './store/progressStore'
+import { OnboardingScreen } from './screens/OnboardingScreen'
 import { AppShell } from './components/AppShell'
 import { EngineLab } from './screens/EngineLab'
 import { LessonScreen } from './screens/LessonScreen'
@@ -11,9 +15,36 @@ import {
   SettingsScreen,
 } from './screens/placeholders'
 
+function Splash() {
+  return (
+    <div className="grid h-dvh place-items-center bg-felt text-gold" aria-label="Loading">
+      <SpadeIcon size={64} />
+    </div>
+  )
+}
+
 export function App() {
+  const hydrated = useHydrated()
+  const refresh = useProgressStore((s) => s.refresh)
+
+  // Refill hearts / settle streaks on launch, when the app comes back to the foreground, and each minute.
+  useEffect(() => {
+    if (!hydrated) return
+    refresh()
+    const onVisible = () => document.visibilityState === 'visible' && refresh()
+    document.addEventListener('visibilitychange', onVisible)
+    const timer = setInterval(() => refresh(), 60_000)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      clearInterval(timer)
+    }
+  }, [hydrated, refresh])
+
+  if (!hydrated) return <Splash />
+
   return (
     <Routes>
+      <Route path="welcome" element={<OnboardingScreen />} />
       <Route element={<AppShell />}>
         <Route index element={<PathScreen />} />
         <Route path="practice" element={<PracticeScreen />} />

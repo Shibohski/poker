@@ -1,16 +1,11 @@
 import { Link } from 'react-router-dom'
 import { curriculum, type LessonOutline, type UnitOutline } from '../content/curriculum'
 import { CheckIcon, LockIcon, StarIcon, TrophyIcon } from '../components/icons'
-
-export type NodeStatus = 'done' | 'current' | 'locked'
+import { lessonStatuses, type NodeStatus, unitStatus } from '../game/path'
+import { useProgress } from '../store/progressStore'
 
 /** Horizontal offsets (px) that give the path its winding shape. */
 const WIGGLE = [0, 44, 72, 44, 0, -44, -72, -44]
-
-/** Until progress is persisted (Phase 3), only the very first lesson is open. */
-function previewStatus(lesson: LessonOutline): NodeStatus {
-  return lesson.id === 'u1l1' ? 'current' : 'locked'
-}
 
 function LessonNode({ lesson, status, offset }: { lesson: LessonOutline; status: NodeStatus; offset: number }) {
   const isCheckpoint = lesson.kind === 'checkpoint'
@@ -35,13 +30,19 @@ function LessonNode({ lesson, status, offset }: { lesson: LessonOutline; status:
   )
 
   return (
-    <li className="flex justify-center" style={{ transform: `translateX(${offset}px)` }}>
+    // The current node's "Start" bubble needs head-room so it doesn't overlap the node above.
+    <li className={`flex justify-center ${status === 'current' ? 'pt-8 first:pt-0' : ''}`} style={{ transform: `translateX(${offset}px)` }}>
       {status === 'locked' ? (
         <span aria-label={`${lesson.title} (locked)`} role="img">
           {circle}
         </span>
       ) : (
-        <Link to={`/lesson/${lesson.id}`} aria-label={`Start lesson: ${lesson.title}`} className="rounded-full active:translate-y-1">
+        <Link
+          to={`/lesson/${lesson.id}`}
+          aria-label={`${status === 'done' ? 'Replay' : 'Start'} lesson: ${lesson.title}`}
+          className="rounded-full active:translate-y-1"
+          data-status={status}
+        >
           {circle}
         </Link>
       )}
@@ -49,10 +50,12 @@ function LessonNode({ lesson, status, offset }: { lesson: LessonOutline; status:
   )
 }
 
-function UnitSection({ unit }: { unit: UnitOutline }) {
+function UnitSection({ unit, statuses }: { unit: UnitOutline; statuses: Record<string, NodeStatus> }) {
+  const status = unitStatus(unit, statuses)
+  const banner = status === 'locked' ? 'border-locked-deep bg-locked text-ink/70' : 'border-felt-deep bg-felt text-white'
   return (
-    <section aria-labelledby={`${unit.id}-title`} className="mt-5">
-      <div className="rounded-2xl border-b-4 border-felt-deep bg-felt p-4 text-white">
+    <section aria-labelledby={`${unit.id}-title`} className="mt-5" data-unit-status={status}>
+      <div className={`rounded-2xl border-b-4 p-4 ${banner}`}>
         <p className="text-xs font-extrabold uppercase tracking-widest opacity-80">Unit {unit.number}</p>
         <h2 id={`${unit.id}-title`} className="text-xl font-black">
           {unit.title}
@@ -61,7 +64,7 @@ function UnitSection({ unit }: { unit: UnitOutline }) {
       </div>
       <ol className="mt-12 flex flex-col gap-6 pb-2">
         {unit.lessons.map((lesson, i) => (
-          <LessonNode key={lesson.id} lesson={lesson} status={previewStatus(lesson)} offset={WIGGLE[i % WIGGLE.length]} />
+          <LessonNode key={lesson.id} lesson={lesson} status={statuses[lesson.id]} offset={WIGGLE[i % WIGGLE.length]} />
         ))}
       </ol>
     </section>
@@ -69,12 +72,14 @@ function UnitSection({ unit }: { unit: UnitOutline }) {
 }
 
 export function PathScreen() {
+  const progress = useProgress()
+  const statuses = lessonStatuses(progress.lessons)
   const available = curriculum.filter((u) => u.available)
   const upcoming = curriculum.filter((u) => !u.available)
   return (
     <div>
       {available.map((unit) => (
-        <UnitSection key={unit.id} unit={unit} />
+        <UnitSection key={unit.id} unit={unit} statuses={statuses} />
       ))}
       <section className="mt-8 rounded-2xl border-2 border-dashed border-line p-4">
         <h2 className="text-sm font-extrabold uppercase tracking-widest text-muted">Coming later</h2>

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { onboard } from './helpers'
 
 const SHOTS = process.env.SCREENSHOT_DIR
 
 test('path → lesson → back, and every tab renders', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Hand Rankings' })).toBeVisible()
+  await onboard(page)
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/01-path.png` })
 
   await page.getByRole('link', { name: 'Start lesson: The ladder' }).click()
@@ -39,7 +39,7 @@ test('PWA manifest and service worker are served', async ({ page, request }) => 
 
 test('dark mode uses the dark palette', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto('/')
+  await onboard(page)
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
   expect(bg).toBe('rgb(14, 26, 21)')
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/04-path-dark.png` })

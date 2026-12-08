@@ -4,9 +4,16 @@ import { findLesson } from '../content/lessons'
 import { buildItems } from '../lesson/build'
 import { LessonComplete } from '../lesson/LessonComplete'
 import { LessonPlayer, type LessonSummary } from '../lesson/LessonPlayer'
+import { OutOfHearts, RewardList } from '../lesson/SessionScreens'
+import type { AttemptLog } from '../lesson/session'
+import { Bandit } from '../components/Bandit'
 import { ComingSoon } from '../components/ComingSoon'
+import { Confetti } from '../components/Confetti'
 import { SpadeIcon } from '../components/icons'
 import { buttonClass } from '../components/buttonClass'
+import { playSound } from '../game/sound'
+import type { Rewards } from '../game/progress'
+import { useProgress, useProgressStore } from '../store/progressStore'
 import { NotFoundScreen } from './placeholders'
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31)
@@ -20,7 +27,16 @@ export function LessonScreen() {
   const [seed] = useState(() => Number(params.get('seed')) || randomSeed())
   const sources = ref?.sources
   const items = useMemo(() => (sources ? buildItems(sources, seed) : []), [sources, seed])
-  const [summary, setSummary] = useState<LessonSummary | null>(null)
+  const [done, setDone] = useState<{ summary: LessonSummary; rewards: Rewards } | null>(null)
+  const [outOfHearts, setOutOfHearts] = useState(false)
+
+  const progress = useProgress()
+  const loseHeart = useProgressStore((s) => s.loseHeart)
+  const completeSession = useProgressStore((s) => s.completeSession)
+  const { heartsEnabled, soundOn, fourColorDeck } = progress.settings
+  const hearts = heartsEnabled ? progress.hearts.count : null
+  // Decided once on entry: a lesson can't be started with zero hearts.
+  const [blocked] = useState(() => hearts === 0)
 
   if (!ref) return <NotFoundScreen />
 
@@ -37,7 +53,44 @@ export function LessonScreen() {
     )
   }
 
-  if (summary) return <LessonComplete title={ref.lesson.title} summary={summary} onContinue={() => navigate('/')} />
+  if (blocked || outOfHearts) return <OutOfHearts hearts={progress.hearts} />
 
-  return <LessonPlayer items={items} onQuit={() => navigate('/')} onComplete={setSummary} />
+  if (done) {
+    return (
+      <>
+        <Confetti />
+        <LessonComplete
+          title={ref.lesson.title}
+          summary={done.summary}
+          xp={done.rewards.xp.total}
+          hero={<Bandit mood="celebrate" size={140} />}
+          extra={<RewardList rewards={done.rewards} freezes={progress.streak.freezes} />}
+          onContinue={() => navigate('/')}
+        />
+      </>
+    )
+  }
+
+  const onAttempt = (log: AttemptLog) => {
+    if (soundOn) playSound(log.correct ? 'correct' : 'wrong')
+    if (!log.correct) loseHeart()
+  }
+
+  const onComplete = (summary: LessonSummary) => {
+    const rewards = completeSession({ kind: ref.lesson.kind === 'checkpoint' ? 'checkpoint' : 'lesson', lessonIds: [ref.lesson.id], summary })
+    if (soundOn) playSound('complete')
+    setDone({ summary, rewards })
+  }
+
+  return (
+    <LessonPlayer
+      items={items}
+      hearts={hearts}
+      fourColor={fourColorDeck}
+      onAttempt={onAttempt}
+      onOutOfHearts={() => setOutOfHearts(true)}
+      onQuit={() => navigate('/')}
+      onComplete={onComplete}
+    />
+  )
 }

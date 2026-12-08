@@ -18,6 +18,13 @@ It's a mobile-first **PWA**: open it in a phone browser and "Add to Home Screen"
 | 6 | Unit 4: Pot Odds & Outs | ✅ done |
 | 7 | Play a match vs a bot, with a coach | ✅ done |
 
+## Hosting (GitHub Pages)
+
+`.github/workflows/deploy-pages.yml` checks, builds (with `BASE_PATH=/<repo>/`) and deploys to GitHub
+Pages on every push to `main` or the dev branch, or by hand from the Actions tab. One-time setup in the
+repo settings: **Pages → Source: GitHub Actions**, and allow the branch under **Environments →
+github-pages → Deployment branches**. Pages on a private repo needs a paid GitHub plan.
+
 ## Stack
 
 React 19 · TypeScript · Vite · Tailwind CSS 4 · React Router · Zustand + IndexedDB · Motion · vite-plugin-pwa · Vitest + Testing Library · Playwright · oxlint

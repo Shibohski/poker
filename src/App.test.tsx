@@ -47,7 +47,7 @@ describe('App shell', () => {
     renderAt('/lesson/u1l1')
     expect(screen.getByRole('heading', { name: 'Out of hearts' })).toBeInTheDocument()
   })
-  it('shows the learning path with the three MVP units', () => {
+  it('shows the learning path with its units', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { name: 'Hand Rankings' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Positions & Betting' })).toBeInTheDocument()

@@ -5,7 +5,7 @@ import { answer, lessonItems, onboard, playLesson, wrongChoice } from './helpers
 const SHOTS = process.env.SCREENSHOT_DIR
 const settle = (page: Page) => page.waitForTimeout(450)
 
-for (const unit of ['u2', 'u3']) {
+for (const unit of ['u2', 'u3', 'u4']) {
   test(`every ${unit} lesson can be completed`, async ({ page }) => {
     test.setTimeout(150_000)
     for (const id of [`${unit}l1`, `${unit}l2`, `${unit}l3`, `${unit}l4`, `${unit}cp`]) {
@@ -58,6 +58,29 @@ test('screenshots of the table exercises', async ({ page }) => {
     const target = items.findIndex((it) => isExercise(it) && it.kind === kind)
     await page.goto(`/lesson/${lesson}?seed=2`)
     await playLesson(page, lesson, 2, {
+      onScreen: async (step, stage) => {
+        if (step !== target) return
+        await settle(page)
+        await page.screenshot({ path: `${SHOTS}/${name}-${stage}.png` })
+      },
+    })
+  }
+})
+
+test('screenshots of the odds exercises', async ({ page }) => {
+  test.skip(!SHOTS, 'only when collecting screenshots')
+  test.setTimeout(120_000)
+  const shots: [lesson: string, name: string, gen: string][] = [
+    ['u4l1', 'p6-01-count-outs', 'countOuts'],
+    ['u4l2', 'p6-02-rule-of-24', 'ruleOf24'],
+    ['u4l3', 'p6-03-pot-odds', 'potOdds'],
+    ['u4l4', 'p6-04-call-or-fold', 'callOrFold'],
+  ]
+  for (const [lesson, name, gen] of shots) {
+    const items = lessonItems(lesson, 3)
+    const target = items.findIndex((it) => isExercise(it) && it.id.startsWith(`${gen}-`))
+    await page.goto(`/lesson/${lesson}?seed=3`)
+    await playLesson(page, lesson, 3, {
       onScreen: async (step, stage) => {
         if (step !== target) return
         await settle(page)

@@ -15,6 +15,7 @@ It's a mobile-first **PWA**: open it in a phone browser and "Add to Home Screen"
 | 3 | Game loop: XP, hearts, streaks, path progress, mascot | ✅ done |
 | 4 | Units 2–3 (Positions, Starting Hands) → MVP | ✅ done |
 | 5 | Practice (spaced repetition), badges, simulated league, profile, settings | ✅ done |
+| 6 | Unit 4: Pot Odds & Outs | ✅ done |
 
 ## Stack
 
@@ -58,6 +59,11 @@ ranges for every seat plus three facing-an-open spots (CO vs UTG, BTN vs CO, BB 
 **simplified baseline charts, not solver output** (no mixed strategies, the small blind never limps).
 Tests enforce the invariants: UTG ⊂ HJ ⊂ CO ⊂ BTN, SB ⊂ BTN, 3-bet and call ranges never overlap.
 
+Unit 4 (Pot Odds & Outs) is engine-graded too: outs are counted by dealing every unseen card and
+comparing the two hands, hit chances are exact (`1 − (misses/unseen)…`) next to the rule-of-2-and-4
+estimate, required equity is `bet ÷ (pot + 2 × bet)`, and call-or-fold spots compare exact turn equity
+against the price, skipping spots closer than 4 points.
+
 Exercise types: multiple choice, pick the best hand, hand vs hand, build the hand, fold/call/raise at a
 table, pick a seat, sort (drag or arrow buttons) and range picks. Each unit ends in a checkpoint; the
 "Test out" button on a unit banner runs it with 3 lives and, if passed, completes that unit and all before it.
@@ -73,7 +79,7 @@ table, pick a seat, sort (drag or arrow buttons) and range picks. Each unit ends
   spaced correct answers double it, wrong answers halve it (4 hours to 60 days). Practice builds 10 questions
   from your weakest concepts; finished lessons whose skills fade show a dumbbell "review" node on the path.
 - **Practice** never costs hearts and earns one back (+5 XP, +5 if perfect).
-- **Badges**: 11 achievements (first lesson, flawless, streaks, units, night owl, comeback…).
+- **Badges**: 12 achievements (first lesson, flawless, streaks, units, night owl, comeback…).
 - **Practice League**: a weekly table of you plus 14 simulated rivals with seeded personalities.
   Top 3 promote, bottom 3 demote through Penny → Nickel → Quarter → Silver → Gold → Diamond. XP only.
 - **Reminders** (in-app): streak at risk, skills fading, out of hearts.

@@ -17,6 +17,10 @@ export const CONCEPTS = {
   'ranges.open': 'Opening ranges',
   'ranges.facing': 'Facing an open',
   'hands.domination': 'Domination & trouble hands',
+  'odds.outs': 'Counting outs',
+  'odds.rule24': 'Rule of 2 and 4',
+  'odds.potOdds': 'Pot odds',
+  'odds.callFold': 'Call or fold on a draw',
 } as const satisfies Record<string, string>
 
 export type KnownConcept = keyof typeof CONCEPTS

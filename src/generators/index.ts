@@ -1,6 +1,7 @@
 import type { Exercise } from '../content/schema'
 import type { Rng } from '../engine/rng'
 import type { OpenPosition } from '../content/ranges/6max-100bb'
+import { callOrFold, countOuts, potOdds, ruleOf24 } from './odds'
 import { actingOrder, nameSeat, potSize, seatName, whoActs, whoHasPosition } from './positions'
 import { buildHand, findTheNuts, handVsHand, type HandVsHandMode, nameTheHand, type NameTheHandParams, pickBestHand, sortCategories, whichBeats } from './rankings'
 import { comboQuiz, dominationQuiz, facingOpen, handFamily, handNotation, openOrFold, openPercentQuiz, rangeCells, sortOpenWidth } from './starting'
@@ -35,4 +36,9 @@ export const GENERATORS: Record<string, Generator> = {
   sortOpenWidth: (rng) => sortOpenWidth(rng),
   openPercentQuiz: (rng) => openPercentQuiz(rng),
   dominationQuiz: (rng) => dominationQuiz(rng),
+  // Unit 4: pot odds & outs
+  countOuts: (rng, p) => countOuts(rng, p as { boardSize?: 3 | 4 }),
+  ruleOf24: (rng) => ruleOf24(rng),
+  potOdds: (rng) => potOdds(rng),
+  callOrFold: (rng) => callOrFold(rng),
 }

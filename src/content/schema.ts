@@ -42,6 +42,8 @@ export interface MultipleChoice extends ExerciseBase {
   cards?: Card[]
   /** Optional board shown above the options. */
   board?: Card[]
+  /** Optional face-up opponent hand (odds drills). */
+  villain?: Card[]
   /** Optional 6-max table drawing shown above the options. */
   table?: { hero?: Position; highlight?: Position; active?: Position[]; bets?: Partial<Record<Position, string>>; center?: string }
   options: ChoiceOption[]

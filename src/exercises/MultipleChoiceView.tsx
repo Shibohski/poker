@@ -21,10 +21,20 @@ export function MultipleChoiceView({ exercise: e, answer, onAnswer, reveal, four
       )}
       {(e.cards || e.board) && (
         <div className="space-y-3">
-          {e.cards && (
-            <div>
-              {e.board && <SectionLabel>Your hand</SectionLabel>}
-              <CardRow cards={e.cards} fourColor={fourColor} size={e.board ? 'md' : e.cards.length > 5 ? 'sm' : 'md'} />
+          {(e.cards || e.villain) && (
+            <div className="flex gap-6">
+              {e.cards && (
+                <div>
+                  {(e.board || e.villain) && <SectionLabel>Your hand</SectionLabel>}
+                  <CardRow cards={e.cards} fourColor={fourColor} size={e.board ? 'md' : e.cards.length > 5 ? 'sm' : 'md'} />
+                </div>
+              )}
+              {e.villain && (
+                <div>
+                  <SectionLabel>Opponent</SectionLabel>
+                  <CardRow cards={e.villain} fourColor={fourColor} />
+                </div>
+              )}
             </div>
           )}
           {e.board && (

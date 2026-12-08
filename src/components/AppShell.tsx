@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Navigate, NavLink, Outlet } from 'react-router-dom'
 import { xpToday } from '../game/progress'
 import { useProgress } from '../store/progressStore'
+import { HeartsSheet } from './HeartsSheet'
 import { BoltIcon, DumbbellIcon, FlameIcon, HeartIcon, MapIcon, TrophyIcon, UserIcon } from './icons'
 
 function TopBar() {
@@ -12,6 +14,7 @@ function TopBar() {
     dailyGoal: p.settings.dailyGoalXp,
   }
   const goalMet = stats.xpToday >= stats.dailyGoal
+  const [heartsOpen, setHeartsOpen] = useState(false)
   return (
     <header className="shrink-0 border-b-2 border-line bg-bg pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-14 max-w-md items-center justify-between px-4">
@@ -29,10 +32,18 @@ function TopBar() {
           </span>
           {stats.xpToday}/{stats.dailyGoal}
         </span>
-        <span className="flex items-center gap-1 font-black text-coral" aria-label={stats.hearts === null ? 'Hearts off' : `${stats.hearts} hearts`} data-testid="hearts">
+        <button
+          type="button"
+          className="-mx-2 flex items-center gap-1 rounded-xl px-2 py-1 font-black text-coral active:bg-coral-soft"
+          aria-label={stats.hearts === null ? 'Unlimited hearts' : `${stats.hearts} hearts`}
+          aria-haspopup="dialog"
+          onClick={() => setHeartsOpen(true)}
+          data-testid="hearts"
+        >
           <HeartIcon size={26} /> {stats.hearts ?? '∞'}
-        </span>
+        </button>
       </div>
+      {heartsOpen && <HeartsSheet onClose={() => setHeartsOpen(false)} />}
     </header>
   )
 }

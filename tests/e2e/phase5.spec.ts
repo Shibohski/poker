@@ -74,13 +74,13 @@ test('profile, badges, league and settings', async ({ page }) => {
   await page.getByRole('heading', { name: 'Penny League' }).scrollIntoViewIfNeeded()
   await shot(page, 'p5-04-league')
 
-  // Settings: hearts off shows ∞; a new goal updates the top bar.
+  // Settings: unlimited hearts shows ∞; a new goal updates the top bar.
   await page.goto('/settings')
-  await page.getByRole('switch', { name: /Hearts/ }).uncheck({ force: true })
+  await page.getByRole('switch', { name: /Unlimited hearts/ }).check({ force: true })
   await page.getByRole('group', { name: 'Daily goal' }).getByRole('button', { name: /Intense/ }).click()
   await shot(page, 'p5-05-settings')
   await page.getByRole('link', { name: 'Done' }).click()
-  await expect(page.getByTestId('hearts')).toHaveAccessibleName('Hearts off')
+  await expect(page.getByTestId('hearts')).toHaveAccessibleName('Unlimited hearts')
   await expect(page.getByTestId('daily-xp')).toHaveAccessibleName(/of 50 XP today/)
 
   // Export → reset → import restores everything.

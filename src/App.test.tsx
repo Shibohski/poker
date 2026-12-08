@@ -42,10 +42,28 @@ describe('App shell', () => {
     expect(screen.getByRole('link', { name: /^Start lesson/ })).toHaveAttribute('href', '/lesson/u1l3')
   })
 
-  it('blocks a lesson when out of hearts', () => {
+  it('blocks a lesson when out of hearts, and unlimited hearts unblocks it', async () => {
     useProgressStore.setState({ progress: { ...onboarded(), hearts: { count: 0, lastRefillAt: Date.now() } } })
+    const user = userEvent.setup()
     renderAt('/lesson/u1l1')
     expect(screen.getByRole('heading', { name: 'Out of hearts' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Turn on unlimited hearts' }))
+    expect(screen.queryByRole('heading', { name: 'Out of hearts' })).not.toBeInTheDocument()
+    expect(useProgressStore.getState().progress.settings.heartsEnabled).toBe(false)
+    expect(screen.getByRole('progressbar')).toBeInTheDocument()
+  })
+
+  it('the top-bar hearts open a sheet that toggles unlimited hearts', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+    await user.click(screen.getByRole('button', { name: '5 hearts' }))
+    const toggle = screen.getByRole('switch', { name: /Unlimited hearts/ })
+    expect(toggle).not.toBeChecked()
+    await user.click(toggle)
+    expect(useProgressStore.getState().progress.settings.heartsEnabled).toBe(false)
+    expect(screen.getByRole('button', { name: 'Unlimited hearts' })).toHaveTextContent('∞')
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
   it('shows the learning path with its units', () => {
     renderAt('/')

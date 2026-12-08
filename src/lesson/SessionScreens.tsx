@@ -51,21 +51,26 @@ export function RewardList({ rewards, freezes }: { rewards: Rewards; freezes: nu
 }
 
 /** Shown when a lesson can't start (or continue) because every heart is gone. */
-export function OutOfHearts({ hearts, onBack }: { hearts: HeartsState; onBack?: () => void }) {
+export function OutOfHearts({ hearts, onBack, onUnlimited }: { hearts: HeartsState; onBack?: () => void; onUnlimited?: () => void }) {
   const now = useNow()
   const wait = msUntilNextHeart(hearts, now)
   return (
-    <div className="flex h-dvh flex-col" data-testid="out-of-hearts">
+    <div className="fixed inset-0 z-40 flex h-dvh flex-col bg-bg" data-testid="out-of-hearts">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 text-center">
         <Bandit mood="sad" size={150} />
         <h1 className="mt-4 text-3xl font-black">Out of hearts</h1>
         <p className="mt-2 text-lg text-muted">
           Every pro takes a break. Your next heart arrives in <strong className="text-ink">{wait === null ? 'a moment' : formatCountdown(wait)}</strong>.
         </p>
-        <p className="mt-2 text-sm text-muted">A practice session earns a heart right away, and you can switch hearts off in Settings.</p>
+        <p className="mt-2 text-sm text-muted">A practice session earns a heart right away. Or turn on unlimited hearts and keep going: you can switch it back any time.</p>
       </div>
       <div className="border-t-2 border-line px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-md flex-col gap-3">
+          {onUnlimited && (
+            <button type="button" onClick={onUnlimited} className={buttonClass('gold', true)}>
+              Turn on unlimited hearts
+            </button>
+          )}
           <Link to="/practice" className={buttonClass('primary', true)}>
             Practice to earn a heart
           </Link>

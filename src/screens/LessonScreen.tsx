@@ -47,10 +47,16 @@ export function LessonScreen() {
   const loseHeart = useProgressStore((s) => s.loseHeart)
   const recordAnswer = useProgressStore((s) => s.recordAnswer)
   const completeSession = useProgressStore((s) => s.completeSession)
+  const updateSettings = useProgressStore((s) => s.updateSettings)
   const { heartsEnabled, soundOn, fourColorDeck } = progress.settings
   const hearts = testOut ? TEST_OUT_LIVES - mistakes : heartsEnabled ? progress.hearts.count : null
   // Decided once on entry: a lesson can't be started with zero hearts (test-outs have their own lives).
-  const [blocked] = useState(() => !testOut && hearts === 0)
+  const [blocked, setBlocked] = useState(() => !testOut && hearts === 0)
+  const goUnlimited = () => {
+    updateSettings({ heartsEnabled: false })
+    setBlocked(false)
+    setOutOfHearts(false)
+  }
 
   if (!ref) return <NotFoundScreen />
 
@@ -68,7 +74,7 @@ export function LessonScreen() {
   }
 
   if (outOfHearts && testOut) return <TestOutFailed unitTitle={ref.unit.title} />
-  if (blocked || outOfHearts) return <OutOfHearts hearts={progress.hearts} />
+  if (blocked) return <OutOfHearts hearts={progress.hearts} onUnlimited={goUnlimited} />
 
   if (done) {
     return (
@@ -103,14 +109,18 @@ export function LessonScreen() {
   }
 
   return (
-    <LessonPlayer
-      items={items}
-      hearts={hearts}
-      fourColor={fourColorDeck}
-      onAttempt={onAttempt}
-      onOutOfHearts={() => setOutOfHearts(true)}
-      onQuit={() => navigate('/')}
-      onComplete={onComplete}
-    />
+    <>
+      <LessonPlayer
+        items={items}
+        hearts={hearts}
+        fourColor={fourColorDeck}
+        onAttempt={onAttempt}
+        onOutOfHearts={() => setOutOfHearts(true)}
+        onQuit={() => navigate('/')}
+        onComplete={onComplete}
+      />
+      {/* Out of hearts mid-lesson: the lesson stays underneath, so unlimited hearts can pick it up again. */}
+      {outOfHearts && <OutOfHearts hearts={progress.hearts} onUnlimited={goUnlimited} />}
+    </>
   )
 }

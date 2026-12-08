@@ -105,7 +105,9 @@ pot odds. It's a rule of thumb, not a solver. A match earns 5 XP (+5 with no mis
 - **XP**: lesson 10, checkpoint 25, practice 5; perfect bonus +5/+10; +2 for every 5 correct answers in a row.
 - **Daily goal** (10/20/30/50 XP, picked at onboarding) drives the **streak**. Every 7-day milestone earns a
   **streak freeze** (max 2), spent automatically on a missed day. Nothing can be bought.
-- **Hearts**: 5 max, −1 per wrong lesson answer, +1 every 4 hours or per practice session; can be switched off.
+- **Hearts**: 5 max, −1 per wrong lesson answer, +1 every 4 hours or per practice session. **Unlimited hearts**
+  is one tap away: the top-bar hearts open a sheet with the switch, the out-of-hearts screen offers it (and
+  the interrupted lesson carries on), and it's in Settings too.
 - **Levels**: level 2 at 60 XP, each further level needs ×1.25 more.
 - **Spaced repetition**: every concept has a memory half-life (`strength = 2^(−hours / halfLife)`);
   spaced correct answers double it, wrong answers halve it (4 hours to 60 days). Practice builds 10 questions

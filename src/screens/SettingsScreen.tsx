@@ -2,6 +2,8 @@ import { type ChangeEvent, type ReactNode, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { PlayingCard } from '../components/PlayingCard'
+import { UNLIMITED_HEARTS_HINT } from '../components/heartsText'
+import { Toggle } from '../components/Toggle'
 import { CHART_NOTE } from '../content/ranges/6max-100bb'
 import { parseCards } from '../engine/cards'
 import { ChoiceTile } from '../exercises/common'
@@ -15,22 +17,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="mb-2 text-sm font-extrabold uppercase tracking-widest text-muted">{title}</h2>
       {children}
     </section>
-  )
-}
-
-function Toggle({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
-      <span>
-        <span className="block font-bold">{label}</span>
-        <span className="block text-sm text-muted">{hint}</span>
-      </span>
-      <input type="checkbox" role="switch" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span
-        aria-hidden
-        className="relative h-8 w-14 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-felt peer-focus-visible:outline-3 peer-focus-visible:outline-sky after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-6"
-      />
-    </label>
   )
 }
 
@@ -88,7 +74,7 @@ export function SettingsScreen() {
 
       <Section title="Lessons">
         <div className="divide-y-2 divide-line rounded-2xl border-2 border-line bg-surface">
-          <Toggle label="Hearts" hint="Lose a heart per mistake. Off = unlimited mistakes." checked={p.settings.heartsEnabled} onChange={(v) => update({ heartsEnabled: v })} />
+          <Toggle label="Unlimited hearts" hint={UNLIMITED_HEARTS_HINT} checked={!p.settings.heartsEnabled} onChange={(v) => update({ heartsEnabled: !v })} />
           <Toggle label="Sound effects" hint="Chimes for right and wrong answers." checked={p.settings.soundOn} onChange={(v) => update({ soundOn: v })} />
           <Toggle label="Four-color deck" hint="Diamonds blue, clubs green: easier to read flushes." checked={p.settings.fourColorDeck} onChange={(v) => update({ fourColorDeck: v })} />
           <div className="flex justify-center gap-1.5 px-4 py-3" aria-label="Deck preview">

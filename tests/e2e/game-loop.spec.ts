@@ -76,6 +76,25 @@ test('wrong answers cost hearts; running out ends the lesson', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Out of hearts' })).toBeVisible()
   await expect(page.getByTestId('out-of-hearts')).toContainText(/3h 5\dm|4h 0m/)
   if (SHOTS) await settle(page).then(() => page.screenshot({ path: `${SHOTS}/p3-05-out-of-hearts.png` }))
-  await page.getByRole('link', { name: 'Back to path' }).click()
+
+  // One tap turns on unlimited hearts, and the same lesson carries on.
+  await page.getByRole('button', { name: 'Turn on unlimited hearts' }).click()
+  await expect(page.getByTestId('out-of-hearts')).toHaveCount(0)
+  await page.getByTestId('feedback').getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('button', { name: 'Check', exact: true })).toBeVisible()
+  await expect(page.getByLabel(/hearts left/)).toHaveCount(0)
+
+  // The top-bar hearts open a sheet with the same switch.
+  await page.goto('/')
+  await expect(page.getByTestId('hearts')).toHaveAccessibleName('Unlimited hearts')
+  await page.getByTestId('hearts').click()
+  const sheet = page.getByRole('dialog', { name: 'Hearts' })
+  await expect(sheet.getByRole('switch', { name: /Unlimited hearts/ })).toBeChecked()
+  if (SHOTS) await settle(page).then(() => page.screenshot({ path: `${SHOTS}/p10-01-hearts-sheet.png` }))
+  await sheet.getByRole('switch', { name: /Unlimited hearts/ }).uncheck({ force: true })
+  await expect(sheet).toContainText('0 of 5 left')
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
   await expect(page.getByTestId('hearts')).toHaveAccessibleName('0 hearts')
 })
+

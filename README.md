@@ -10,8 +10,8 @@ It's a mobile-first **PWA**: open it in a phone browser and "Add to Home Screen"
 | Phase | What | State |
 |---|---|---|
 | 0 | Scaffold: theme, app shell, routing, PWA, test tooling | ✅ done |
-| 1 | Poker engine: evaluator, equity, ranges, positions | next |
-| 2 | Lesson player + Unit 1 (Hand Rankings) | |
+| 1 | Poker engine: evaluator, equity, ranges, positions | ✅ done |
+| 2 | Lesson player + Unit 1 (Hand Rankings) | next |
 | 3 | Game loop: XP, hearts, streaks, path progress, mascot | |
 | 4 | Units 2–3 (Positions, Starting Hands) → MVP | |
 | 5 | Practice (spaced repetition), badges, simulated league | |
@@ -35,9 +35,22 @@ node scripts/generate-icons.mjs   # re-render PWA icons from public/favicon.svg
 
 ```
 src/
-  components/   shared UI (AppShell, Button, icons)
+  engine/       pure-TS poker engine (no React): cards, seeded RNG, hand evaluator,
+                showdown, equity (exact + Monte Carlo), range notation, 6-max positions
+  components/   shared UI (AppShell, Button, PlayingCard, RangeGrid, icons)
   content/      curriculum outline (units → lessons); exercises arrive in Phase 2
-  screens/      Path (learning map) + placeholder screens
+  screens/      Path (learning map), EngineLab (/dev/engine playground) + placeholders
   styles/       Tailwind theme tokens (light + dark)
 tests/e2e/      Playwright specs
 ```
+
+## Poker engine
+
+`src/engine` is framework-free TypeScript, so it can be reused by a future native app or server.
+
+- **Evaluator**: scores 5–7 cards into one comparable integer, with a readable label and the best five cards. It's verified against all 2,598,960 five-card hands (exact category counts, 7,462 distinct values) and against a brute-force best-of-21 on 30k random 7-card hands.
+- **Equity**: exact enumeration on the flop, turn and river; Monte Carlo preflop (20k runouts, ~50 ms).
+- **Ranges**: the 169 hand classes, the 13×13 grid, and parsing and formatting of notation like `22+, A2s+, T9s-76s`.
+- **Positions**: 6-max seats and acting order for preflop and postflop.
+
+Try it at **`/dev/engine`** (a hidden developer page).

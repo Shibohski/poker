@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
+import { EngineLab } from './screens/EngineLab'
 import { PathScreen } from './screens/PathScreen'
 import {
   LeagueScreen,
@@ -21,6 +22,7 @@ export function App() {
         <Route path="settings" element={<SettingsScreen />} />
       </Route>
       <Route path="lesson/:lessonId" element={<LessonScreen />} />
+      <Route path="dev/engine" element={<EngineLab />} />
       <Route path="*" element={<NotFoundScreen />} />
     </Routes>
   )

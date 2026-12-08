@@ -2,6 +2,8 @@ import type { Exercise } from '../content/schema'
 import type { Rng } from '../engine/rng'
 import type { OpenPosition } from '../content/ranges/6max-100bb'
 import { callOrFold, countOuts, potOdds, ruleOf24 } from './odds'
+import { boardTexture, madeHandQuiz } from './postflop'
+import { bluffOrGiveUp, breakevenQuiz, nutBlocker } from './bluffing'
 import { actingOrder, nameSeat, potSize, seatName, whoActs, whoHasPosition } from './positions'
 import { buildHand, findTheNuts, handVsHand, type HandVsHandMode, nameTheHand, type NameTheHandParams, pickBestHand, sortCategories, whichBeats } from './rankings'
 import { comboQuiz, dominationQuiz, facingOpen, handFamily, handNotation, openOrFold, openPercentQuiz, rangeCells, sortOpenWidth } from './starting'
@@ -41,4 +43,11 @@ export const GENERATORS: Record<string, Generator> = {
   ruleOf24: (rng) => ruleOf24(rng),
   potOdds: (rng) => potOdds(rng),
   callOrFold: (rng) => callOrFold(rng),
+  // Unit 5: postflop basics
+  boardTexture: (rng) => boardTexture(rng),
+  madeHandQuiz: (rng) => madeHandQuiz(rng),
+  // Unit 6: bluffing
+  breakevenQuiz: (rng) => breakevenQuiz(rng),
+  bluffOrGiveUp: (rng) => bluffOrGiveUp(rng),
+  nutBlocker: (rng) => nutBlocker(rng),
 }

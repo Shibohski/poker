@@ -17,6 +17,7 @@ It's a mobile-first **PWA**: open it in a phone browser and "Add to Home Screen"
 | 5 | Practice (spaced repetition), badges, simulated league, profile, settings | ✅ done |
 | 6 | Unit 4: Pot Odds & Outs | ✅ done |
 | 7 | Play a match vs a bot, with a coach | ✅ done |
+| 8 | Units 5–6: Postflop Basics, Bluffing | ✅ done |
 
 ## Hosting (GitHub Pages)
 
@@ -72,6 +73,14 @@ comparing the two hands, hit chances are exact (`1 − (misses/unseen)…`) next
 estimate, required equity is `bet ÷ (pot + 2 × bet)`, and call-or-fold spots compare exact turn equity
 against the price, skipping spots closer than 4 points.
 
+Unit 5 (Postflop Basics) generates flops and hands and classifies them from the cards: board texture
+(dry, wet, paired, monotone; in-between flops are skipped so each question has one answer) and the
+hand you hold (set, two pair, overpair, top pair, weaker pair, flush draw, nothing). Unit 6 (Bluffing)
+generates break-even maths (`bet ÷ (pot + bet)`), bluff-or-give-up spots against a stated fold rate, and
+nut-flush blocker questions. Strategy questions (c-bets, value vs protection, choosing bluffs) are
+hand-written. Hand-written multiple-choice options are shuffled per lesson (`fixedOrder` keeps e.g.
+Fold / Call in place).
+
 Exercise types: multiple choice, pick the best hand, hand vs hand, build the hand, fold/call/raise at a
 table, pick a seat, sort (drag or arrow buttons) and range picks. Each unit ends in a checkpoint; the
 "Test out" button on a unit banner runs it with 3 lives and, if passed, completes that unit and all before it.
@@ -98,7 +107,7 @@ pot odds. It's a rule of thumb, not a solver. A match earns 5 XP (+5 with no mis
   spaced correct answers double it, wrong answers halve it (4 hours to 60 days). Practice builds 10 questions
   from your weakest concepts; finished lessons whose skills fade show a dumbbell "review" node on the path.
 - **Practice** never costs hearts and earns one back (+5 XP, +5 if perfect).
-- **Badges**: 12 achievements (first lesson, flawless, streaks, units, night owl, comeback…).
+- **Badges**: 14 achievements (first lesson, flawless, streaks, units, night owl, comeback…).
 - **Practice League**: a weekly table of you plus 14 simulated rivals with seeded personalities.
   Top 3 promote, bottom 3 demote through Penny → Nickel → Quarter → Silver → Gold → Diamond. XP only.
 - **Reminders** (in-app): streak at risk, skills fading, out of hearts.

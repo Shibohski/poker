@@ -80,7 +80,7 @@ export const unit4: Record<string, ItemSource[]> = {
       title: 'Equity vs price',
       body: 'Call when your equity is bigger than the price; fold when it is smaller. On the turn, outs × 2 gives your equity. Compare it with call ÷ final pot.',
     },
-    mc('u4l4-simple', ['odds.callFold'], 'You have about 18% equity and the bet asks for 25%. What do you do?', ['Fold', 'Call'], 0, '18% < 25%: calling loses money in the long run (ignoring future bets).'),
+    { ...mc('u4l4-simple', ['odds.callFold'], 'You have about 18% equity and the bet asks for 25%. What do you do?', ['Fold', 'Call'], 0, '18% < 25%: calling loses money in the long run (ignoring future bets).'), fixedOrder: true },
     { kind: 'gen', gen: 'callOrFold', count: 6 },
     mc('u4l4-implied', ['odds.callFold'], 'Why might you call a little light with a well-hidden straight draw?', ['If you hit, you may win more later (implied odds)', 'Draws always win', 'The pot is always bigger than it looks', 'You should never call with draws'], 0, 'Implied odds: extra chips you expect to win after hitting. Use them sparingly; the rule is still equity vs price.'),
   ],

@@ -48,6 +48,8 @@ export interface MultipleChoice extends ExerciseBase {
   table?: { hero?: Position; highlight?: Position; active?: Position[]; bets?: Partial<Record<Position, string>>; center?: string }
   options: ChoiceOption[]
   answer: number
+  /** Keep options in the written order (e.g. Fold / Call / Raise). Others are shuffled per lesson. */
+  fixedOrder?: boolean
 }
 
 /** Several hands on one board: tap the winner. Authored/generated with a unique winner. */

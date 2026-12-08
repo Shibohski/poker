@@ -11,12 +11,19 @@ function withStart(item: LessonItem, rng: Rng): LessonItem {
   return { ...item, start }
 }
 
+/** Shuffle a hand-written multiple choice so the answer isn't always in the same place. */
+function withShuffledOptions(item: LessonItem, rng: Rng): LessonItem {
+  if (item.kind !== 'multipleChoice' || item.fixedOrder) return item
+  const order = shuffle(item.options.map((_, i) => i), rng)
+  return { ...item, options: order.map((i) => item.options[i]), answer: order.indexOf(item.answer) }
+}
+
 /** Expand generator references into concrete items. Same sources + seed → same lesson. */
 export function buildItems(sources: readonly ItemSource[], seed: number): LessonItem[] {
   const rng = mulberry32(seed)
   let n = 0
   return sources.flatMap((source): LessonItem[] => {
-    if (source.kind !== 'gen') return [withStart(source, rng)]
+    if (source.kind !== 'gen') return [withStart(withShuffledOptions(source, rng), rng)]
     const make = GENERATORS[source.gen]
     if (!make) throw new Error(`Unknown generator "${source.gen}"`)
     return Array.from({ length: source.count ?? 1 }, () => withStart({ ...make(rng, source.params ?? {}), id: `${source.gen}-${n++}` }, rng))

@@ -5,7 +5,7 @@ import { answer, lessonItems, onboard, playLesson, wrongChoice } from './helpers
 const SHOTS = process.env.SCREENSHOT_DIR
 const settle = (page: Page) => page.waitForTimeout(450)
 
-for (const unit of ['u2', 'u3', 'u4']) {
+for (const unit of ['u2', 'u3', 'u4', 'u5', 'u6']) {
   test(`every ${unit} lesson can be completed`, async ({ page }) => {
     test.setTimeout(150_000)
     for (const id of [`${unit}l1`, `${unit}l2`, `${unit}l3`, `${unit}l4`, `${unit}cp`]) {
@@ -79,6 +79,30 @@ test('screenshots of the odds exercises', async ({ page }) => {
   for (const [lesson, name, gen] of shots) {
     const items = lessonItems(lesson, 3)
     const target = items.findIndex((it) => isExercise(it) && it.id.startsWith(`${gen}-`))
+    await page.goto(`/lesson/${lesson}?seed=3`)
+    await playLesson(page, lesson, 3, {
+      onScreen: async (step, stage) => {
+        if (step !== target) return
+        await settle(page)
+        await page.screenshot({ path: `${SHOTS}/${name}-${stage}.png` })
+      },
+    })
+  }
+})
+
+test('screenshots of units 5 and 6', async ({ page }) => {
+  test.skip(!SHOTS, 'only when collecting screenshots')
+  test.setTimeout(150_000)
+  const shots: [lesson: string, name: string, id: string][] = [
+    ['u5l1', 'p8-01-board-texture', 'boardTexture-'],
+    ['u5l2', 'p8-02-made-hand', 'madeHandQuiz-'],
+    ['u5l3', 'p8-03-cbet', 'u5l3-bluff-candidate'],
+    ['u6l2', 'p8-04-bluff-or-give-up', 'bluffOrGiveUp-'],
+    ['u6l4', 'p8-05-blocker', 'nutBlocker-'],
+  ]
+  for (const [lesson, name, id] of shots) {
+    const items = lessonItems(lesson, 3)
+    const target = items.findIndex((it) => isExercise(it) && it.id.startsWith(id))
     await page.goto(`/lesson/${lesson}?seed=3`)
     await playLesson(page, lesson, 3, {
       onScreen: async (step, stage) => {

@@ -21,6 +21,14 @@ export const CONCEPTS = {
   'odds.rule24': 'Rule of 2 and 4',
   'odds.potOdds': 'Pot odds',
   'odds.callFold': 'Call or fold on a draw',
+  'postflop.texture': 'Board texture',
+  'postflop.madeHand': 'Naming your hand',
+  'postflop.cbet': 'Continuation bets',
+  'postflop.value': 'Value & protection',
+  'bluff.breakeven': 'Bluff break-even',
+  'bluff.selection': 'Choosing bluffs',
+  'bluff.semi': 'Semi-bluffs',
+  'bluff.blockers': 'Blockers',
 } as const satisfies Record<string, string>
 
 export type KnownConcept = keyof typeof CONCEPTS

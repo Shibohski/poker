@@ -1,6 +1,6 @@
 import type { AttemptLog } from '../lesson/session'
 
-export type SessionKind = 'lesson' | 'checkpoint' | 'testout' | 'practice'
+export type SessionKind = 'lesson' | 'checkpoint' | 'testout' | 'practice' | 'play'
 
 export interface XpBreakdown {
   base: number
@@ -9,8 +9,8 @@ export interface XpBreakdown {
   total: number
 }
 
-const BASE: Record<SessionKind, number> = { lesson: 10, checkpoint: 25, testout: 25, practice: 5 }
-const PERFECT_BONUS: Record<SessionKind, number> = { lesson: 5, checkpoint: 10, testout: 10, practice: 5 }
+const BASE: Record<SessionKind, number> = { lesson: 10, checkpoint: 25, testout: 25, practice: 5, play: 5 }
+const PERFECT_BONUS: Record<SessionKind, number> = { lesson: 5, checkpoint: 10, testout: 10, practice: 5, play: 5 }
 
 /** +2 XP for every 5 answers in a row that are correct. */
 export function comboBonus(log: readonly AttemptLog[]): number {

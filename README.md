@@ -16,6 +16,7 @@ It's a mobile-first **PWA**: open it in a phone browser and "Add to Home Screen"
 | 4 | Units 2–3 (Positions, Starting Hands) → MVP | ✅ done |
 | 5 | Practice (spaced repetition), badges, simulated league, profile, settings | ✅ done |
 | 6 | Unit 4: Pot Odds & Outs | ✅ done |
+| 7 | Play a match vs a bot, with a coach | ✅ done |
 
 ## Stack
 
@@ -67,6 +68,17 @@ against the price, skipping spots closer than 4 points.
 Exercise types: multiple choice, pick the best hand, hand vs hand, build the hand, fold/call/raise at a
 table, pick a seat, sort (drag or arrow buttons) and range picks. Each unit ends in a checkpoint; the
 "Test out" button on a unit banner runs it with 3 lives and, if passed, completes that unit and all before it.
+
+## Play vs a bot
+
+Practice → **Play a match**: 5 hands of heads-up No-Limit Hold'em (100bb, reset every hand, play
+chips only) against one of four rule-based bots that double as the classic player types: Kit (solid
+regular), Pebble (rock), Gulp (calling station) and Blaze (maniac). `src/play/holdem.ts` is a pure
+heads-up hand engine (blinds, min-raises, all-ins, uncalled bets, showdowns, split pots), tested with
+random playouts for chip conservation. After every decision the coach (`src/play/coach.ts`) rates it
+Good / OK / Mistake. Preflop it uses simplified heads-up guidelines on the Chen-formula hand
+percentile; postflop it compares equity against a random hand (discounted when facing a bet) with the
+pot odds. It's a rule of thumb, not a solver. A match earns 5 XP (+5 with no mistakes).
 
 ## Game rules
 

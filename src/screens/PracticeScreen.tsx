@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Bandit } from '../components/Bandit'
 import { buttonClass } from '../components/buttonClass'
+import { SpadeIcon } from '../components/icons'
 import { Confetti } from '../components/Confetti'
 import { conceptLabel } from '../content/concepts'
 import { playSound } from '../game/sound'
@@ -27,6 +28,21 @@ function StrengthBar({ value }: { value: number }) {
   )
 }
 
+/** Link to the play-vs-bot lobby. */
+function PlayCard() {
+  return (
+    <Link to="/practice/play" className="mt-6 flex items-center gap-3 rounded-2xl border-2 border-b-4 border-line bg-surface p-4 text-left active:translate-y-0.5" data-testid="play-card">
+      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-felt text-gold" aria-hidden>
+        <SpadeIcon size={26} />
+      </span>
+      <span>
+        <span className="block font-black">Play a match</span>
+        <span className="block text-sm text-muted">5 hands against a bot, with Bandit coaching each decision.</span>
+      </span>
+    </Link>
+  )
+}
+
 /** The Practice tab: skill strengths and a button to start a review. */
 export function PracticeScreen() {
   const p = useProgress()
@@ -44,6 +60,7 @@ export function PracticeScreen() {
         <Link to="/" className={buttonClass('primary', false, 'mt-6')}>
           Go to lessons
         </Link>
+        <PlayCard />
       </section>
     )
   }
@@ -75,6 +92,7 @@ export function PracticeScreen() {
         ))}
       </ul>
       <p className="mt-3 text-xs text-muted">Strength fades over time and grows each time you answer correctly after a break (spaced repetition).</p>
+      <PlayCard />
     </div>
   )
 }

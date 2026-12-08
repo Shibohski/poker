@@ -1,10 +1,14 @@
 import { curriculum, type LessonOutline, type UnitOutline } from './curriculum'
 import type { ItemSource } from './schema'
 import { unit1 } from './units/unit1'
+import { unit2 } from './units/unit2'
+import { unit3 } from './units/unit3'
 
 /** Lesson id → item sources, for every lesson that has content. */
 export const LESSON_CONTENT: Record<string, ItemSource[]> = {
   ...unit1,
+  ...unit2,
+  ...unit3,
 }
 
 export interface LessonRef {

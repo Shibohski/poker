@@ -3,7 +3,8 @@ import { LESSON_CONTENT } from '../../src/content/lessons'
 import { isExercise, type Exercise, type LessonItem } from '../../src/content/schema'
 import { cardName, type Card } from '../../src/engine/cards'
 import { buildItems } from '../../src/lesson/build'
-import { solve } from '../../src/lesson/grade'
+import { type Answer, solve } from '../../src/lesson/grade'
+import { POSITIONS } from '../../src/engine/positions'
 
 /** Rebuild the exact items the app shows for `?seed=` (the builder is deterministic). */
 export function lessonItems(lessonId: string, seed: number): LessonItem[] {
@@ -20,20 +21,44 @@ export async function onboard(page: Page, goal?: RegExp) {
   await expect(page.getByRole('heading', { name: 'Hand Rankings' })).toBeVisible()
 }
 
-/** A deliberately wrong answer for a choice-style exercise. */
+/** Exercise kinds answered by tapping one option. */
+const CHOICE_KINDS = new Set(['multipleChoice', 'pickBestHand', 'handVsHand', 'actionDecision', 'pickSeat'])
+
+/** A deliberately wrong answer for a single-choice exercise. */
 export function wrongChoice(e: Exercise): number {
   const right = solve(e) as number
   return right === 0 ? 1 : 0
 }
 
-/** Click through one exercise with the given answer (option index or cards). */
-export async function answer(page: Page, choice: number | Card[]) {
-  if (Array.isArray(choice)) {
-    for (const c of choice) await page.getByRole('button', { name: cardName(c), exact: true }).click()
-  } else {
-    await page.getByTestId(`choice-${choice}`).click()
+export const canMiss = (e: Exercise) => CHOICE_KINDS.has(e.kind)
+
+/** Click through one exercise with the given answer, then press Check. */
+export async function answer(page: Page, e: Exercise, choice: Answer) {
+  switch (e.kind) {
+    case 'buildHand':
+      for (const c of choice as Card[]) await page.getByRole('button', { name: cardName(c), exact: true }).click()
+      break
+    case 'pickSeat':
+      await page.locator(`button[data-seat="${POSITIONS[choice as number]}"]`).click()
+      break
+    case 'sort': {
+      // Selection sort with the arrow buttons: bring item i up to row i.
+      const order = [...(e.start ?? e.items.map((_, i) => i))]
+      for (const [target, item] of (choice as number[]).entries()) {
+        for (let at = order.indexOf(item); at > target; at--) {
+          await page.getByRole('button', { name: `Move ${e.items[item]} up`, exact: true }).click()
+          ;[order[at - 1], order[at]] = [order[at], order[at - 1]]
+        }
+      }
+      break
+    }
+    case 'rangeCells':
+      for (const hc of choice as string[]) await page.getByRole('group', { name: 'Candidate hands' }).getByRole('button', { name: hc, exact: true }).click()
+      break
+    default:
+      await page.getByTestId(`choice-${choice as number}`).click()
   }
-  await page.getByRole('button', { name: 'Check' }).click()
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
 }
 
 /**
@@ -59,8 +84,8 @@ export async function playLesson(page: Page, lessonId: string, seed: number, opt
       await page.getByRole('button', { name: 'Continue' }).click()
       continue
     }
-    const miss = opts.missFirst && !missed && item.kind !== 'buildHand'
-    await answer(page, miss ? wrongChoice(item) : solve(item))
+    const miss = Boolean(opts.missFirst && !missed && canMiss(item))
+    await answer(page, item, miss ? wrongChoice(item) : solve(item))
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-correct', String(!miss))
     await opts.onScreen?.(step, 'feedback')
     await page.getByTestId('feedback').getByRole('button', { name: 'Continue' }).click()

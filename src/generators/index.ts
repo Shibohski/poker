@@ -1,6 +1,11 @@
 import type { Exercise } from '../content/schema'
 import type { Rng } from '../engine/rng'
-import { buildHand, findTheNuts, handVsHand, type HandVsHandMode, nameTheHand, type NameTheHandParams, pickBestHand, whichBeats } from './rankings'
+import type { OpenPosition } from '../content/ranges/6max-100bb'
+import { actingOrder, nameSeat, potSize, seatName, whoActs, whoHasPosition } from './positions'
+import { buildHand, findTheNuts, handVsHand, type HandVsHandMode, nameTheHand, type NameTheHandParams, pickBestHand, sortCategories, whichBeats } from './rankings'
+import { comboQuiz, dominationQuiz, facingOpen, handFamily, handNotation, openOrFold, openPercentQuiz, rangeCells, sortOpenWidth } from './starting'
+
+type Street = { street?: 'preflop' | 'postflop' }
 
 export type Generator = (rng: Rng, params: Record<string, unknown>) => Exercise
 
@@ -12,4 +17,22 @@ export const GENERATORS: Record<string, Generator> = {
   handVsHand: (rng, p) => handVsHand(rng, p as { mode?: HandVsHandMode }),
   buildHand: (rng) => buildHand(rng),
   findTheNuts: (rng, p) => findTheNuts(rng, p as { boardSize?: 3 | 4 | 5 }),
+  sortCategories: (rng, p) => sortCategories(rng, p as { count?: number }),
+  // Unit 2: positions & betting
+  nameSeat: (rng) => nameSeat(rng),
+  seatName: (rng) => seatName(rng),
+  whoActs: (rng, p) => whoActs(rng, p as Street),
+  actingOrder: (rng, p) => actingOrder(rng, p as Street),
+  whoHasPosition: (rng) => whoHasPosition(rng),
+  potSize: (rng) => potSize(rng),
+  // Unit 3: starting hands
+  handNotation: (rng) => handNotation(rng),
+  comboQuiz: (rng) => comboQuiz(rng),
+  handFamily: (rng) => handFamily(rng),
+  openOrFold: (rng, p) => openOrFold(rng, p as { positions?: OpenPosition[] }),
+  facingOpen: (rng, p) => facingOpen(rng, p as { spots?: string[]; hands?: string }),
+  rangeCells: (rng, p) => rangeCells(rng, p as { positions?: OpenPosition[] }),
+  sortOpenWidth: (rng) => sortOpenWidth(rng),
+  openPercentQuiz: (rng) => openPercentQuiz(rng),
+  dominationQuiz: (rng) => dominationQuiz(rng),
 }

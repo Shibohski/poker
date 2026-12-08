@@ -20,7 +20,8 @@ export const unit1: Record<string, ItemSource[]> = {
       answer: 1,
       explanation: 'Full House beats Flush. Above the flush sit only the full house, four of a kind and straight flush.',
     },
-    { kind: 'gen', gen: 'whichBeats', count: 3 },
+    { kind: 'gen', gen: 'whichBeats', count: 2 },
+    { kind: 'gen', gen: 'sortCategories' },
     { kind: 'gen', gen: 'nameTheHand', count: 4, params: { cards: 5 } },
     {
       kind: 'multipleChoice',

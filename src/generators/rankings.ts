@@ -2,7 +2,7 @@ import { type Card, prettyCards, remainingDeck } from '../engine/cards'
 import { showdown } from '../engine/compare'
 import { Category, CATEGORY_NAMES, categoryOf, evaluate, scoreHand } from '../engine/evaluator'
 import { pick, type Rng, sample, shuffle } from '../engine/rng'
-import type { BuildHand, HandVsHand, MultipleChoice, PickBestHand } from '../content/schema'
+import type { BuildHand, HandVsHand, MultipleChoice, PickBestHand, SortItems } from '../content/schema'
 import { dealCards, dealHandOfCategory } from './deal'
 
 /** One-line reminder of what each category means, used in explanations. */
@@ -70,6 +70,21 @@ export function whichBeats(rng: Rng): MultipleChoice {
     options: options.map((c) => ({ text: CATEGORY_NAMES[c] })),
     answer: options.indexOf(winner),
     explanation: `${CATEGORY_NAMES[winner]} beats ${CATEGORY_NAMES[loser]}. Rarer hands rank higher.`,
+  }
+}
+
+/** Drag four or five hand categories into order, strongest first. */
+export function sortCategories(rng: Rng, params: { count?: number } = {}): SortItems {
+  const picked = sample(ALL_CATEGORIES, params.count ?? 4, rng).sort((a, b) => b - a)
+  return {
+    kind: 'sort',
+    id: '',
+    concepts: ['rankings.order'],
+    prompt: 'Sort these hands from strongest to weakest',
+    items: picked.map((c) => CATEGORY_NAMES[c]),
+    topLabel: 'Strongest',
+    bottomLabel: 'Weakest',
+    explanation: 'Straight Flush > Quads > Full House > Flush > Straight > Trips > Two Pair > Pair > High Card.',
   }
 }
 

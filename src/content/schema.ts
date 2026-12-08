@@ -1,4 +1,6 @@
 import type { Card } from '../engine/cards'
+import type { Position } from '../engine/positions'
+import type { HandClass } from '../engine/ranges'
 
 /**
  * Lesson content model.
@@ -40,6 +42,8 @@ export interface MultipleChoice extends ExerciseBase {
   cards?: Card[]
   /** Optional board shown above the options. */
   board?: Card[]
+  /** Optional 6-max table drawing shown above the options. */
+  table?: { hero?: Position; highlight?: Position; active?: Position[]; bets?: Partial<Record<Position, string>>; center?: string }
   options: ChoiceOption[]
   answer: number
 }
@@ -68,7 +72,51 @@ export interface BuildHand extends ExerciseBase {
   board: Card[]
 }
 
-export type Exercise = MultipleChoice | PickBestHand | HandVsHand | BuildHand
+/**
+ * A preflop decision at the table. The right action comes from the baseline charts:
+ * spot 'rfi' = folded to you (fold / limp / raise), otherwise a facing-an-open spot id
+ * from content/ranges (fold / call / 3-bet).
+ */
+export interface ActionDecision extends ExerciseBase {
+  kind: 'actionDecision'
+  prompt?: string
+  hero: Position
+  spot: 'rfi' | string
+  hand: [Card, Card]
+}
+
+/** Tap a seat on the table. `answer` is computed by the generator from the positions module. */
+export interface PickSeat extends ExerciseBase {
+  kind: 'pickSeat'
+  prompt: string
+  hero?: Position
+  /** Seats still in the hand; the rest are drawn as folded. */
+  active?: Position[]
+  hideLabels?: boolean
+  highlight?: Position
+  answer: Position
+}
+
+/** Put items in order (drag, or the up/down buttons). `items` are listed in the CORRECT order. */
+export interface SortItems extends ExerciseBase {
+  kind: 'sort'
+  prompt: string
+  items: string[]
+  /** Initial display order (indices into items); filled in by the lesson builder when omitted. */
+  start?: number[]
+  topLabel: string
+  bottomLabel: string
+}
+
+/** Mark which of the candidate hands a seat opens (graded against the baseline chart). */
+export interface RangeCells extends ExerciseBase {
+  kind: 'rangeCells'
+  prompt: string
+  position: Exclude<Position, 'BB'>
+  candidates: HandClass[]
+}
+
+export type Exercise = MultipleChoice | PickBestHand | HandVsHand | BuildHand | ActionDecision | PickSeat | SortItems | RangeCells
 export type ExerciseKind = Exercise['kind']
 export type LessonItem = TipItem | Exercise
 

@@ -13,8 +13,8 @@ It's a mobile-first **PWA**: open it in a phone browser and "Add to Home Screen"
 | 1 | Poker engine: evaluator, equity, ranges, positions | ✅ done |
 | 2 | Lesson player + Unit 1 (Hand Rankings) | ✅ done |
 | 3 | Game loop: XP, hearts, streaks, path progress, mascot | ✅ done |
-| 4 | Units 2–3 (Positions, Starting Hands) → MVP | next |
-| 5 | Practice (spaced repetition), badges, simulated league | |
+| 4 | Units 2–3 (Positions, Starting Hands) → MVP | ✅ done |
+| 5 | Practice (spaced repetition), badges, simulated league | next |
 
 ## Stack
 
@@ -38,7 +38,8 @@ src/
   engine/       pure-TS poker engine (no React): cards, seeded RNG, hand evaluator,
                 showdown, equity (exact + Monte Carlo), range notation, 6-max positions
   components/   shared UI (AppShell, Button, PlayingCard, RangeGrid, Bandit mascot, Confetti, icons)
-  content/      curriculum outline, lesson content (units/*), content schema, concepts
+  content/      curriculum outline, lesson content (units/*), content schema, concepts,
+                baseline 6-max 100bb preflop charts (ranges/6max-100bb.ts)
   generators/   engine-backed exercise generators (seeded, always solvable)
   lesson/       lesson builder, grading, session state machine, LessonPlayer UI
   exercises/    one view per exercise type (multiple choice, pick best hand, …)
@@ -48,6 +49,17 @@ src/
   styles/       Tailwind theme tokens (light + dark)
 tests/e2e/      Playwright specs
 ```
+
+## Strategy content
+
+All preflop answers come from one data file, `src/content/ranges/6max-100bb.ts`: raise-first-in
+ranges for every seat plus three facing-an-open spots (CO vs UTG, BTN vs CO, BB vs BTN). They are
+**simplified baseline charts, not solver output** (no mixed strategies, the small blind never limps).
+Tests enforce the invariants: UTG ⊂ HJ ⊂ CO ⊂ BTN, SB ⊂ BTN, 3-bet and call ranges never overlap.
+
+Exercise types: multiple choice, pick the best hand, hand vs hand, build the hand, fold/call/raise at a
+table, pick a seat, sort (drag or arrow buttons) and range picks. Each unit ends in a checkpoint; the
+"Test out" button on a unit banner runs it with 3 lives and, if passed, completes that unit and all before it.
 
 ## Game rules
 

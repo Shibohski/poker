@@ -78,7 +78,7 @@ export function HandVsHandView({ exercise: e, answer, onAnswer, reveal, fourColo
 }
 
 export function BuildHandView({ exercise: e, answer, onAnswer, reveal, fourColor }: ExerciseViewProps<BuildHand>) {
-  const selected: Card[] = Array.isArray(answer) ? answer : []
+  const selected = (Array.isArray(answer) ? answer : []) as Card[]
   const best = reveal && !reveal.correct ? (solve(e) as Card[]) : null
 
   const toggle = (c: Card) => {

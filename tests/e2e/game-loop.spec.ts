@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { isExercise } from '../../src/content/schema'
-import { answer, lessonItems, onboard, playLesson, wrongChoice } from './helpers'
+import { solve } from '../../src/lesson/grade'
+import { answer, canMiss, lessonItems, onboard, playLesson, wrongChoice } from './helpers'
 
 const SHOTS = process.env.SCREENSHOT_DIR
 const settle = (page: import('@playwright/test').Page) => page.waitForTimeout(500)
@@ -59,7 +60,13 @@ test('wrong answers cost hearts; running out ends the lesson', async ({ page }) 
       await page.getByRole('button', { name: 'Continue' }).click()
       continue
     }
-    await answer(page, wrongChoice(item))
+    if (!canMiss(item)) {
+      // e.g. sort exercises: answer correctly and move on.
+      await answer(page, item, solve(item))
+      await page.getByTestId('feedback').getByRole('button', { name: 'Continue' }).click()
+      continue
+    }
+    await answer(page, item, wrongChoice(item))
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-correct', 'false')
     lost++
     await expect(page.getByLabel(`${5 - lost} hearts left`)).toBeVisible()

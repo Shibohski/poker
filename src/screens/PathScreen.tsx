@@ -52,14 +52,28 @@ function LessonNode({ lesson, status, offset }: { lesson: LessonOutline; status:
 
 function UnitSection({ unit, statuses }: { unit: UnitOutline; statuses: Record<string, NodeStatus> }) {
   const status = unitStatus(unit, statuses)
+  const checkpoint = unit.lessons.find((l) => l.kind === 'checkpoint')
   const banner = status === 'locked' ? 'border-locked-deep bg-locked text-ink/70' : 'border-felt-deep bg-felt text-white'
   return (
     <section aria-labelledby={`${unit.id}-title`} className="mt-5" data-unit-status={status}>
       <div className={`rounded-2xl border-b-4 p-4 ${banner}`}>
-        <p className="text-xs font-extrabold uppercase tracking-widest opacity-80">Unit {unit.number}</p>
-        <h2 id={`${unit.id}-title`} className="text-xl font-black">
-          {unit.title}
-        </h2>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-widest opacity-80">Unit {unit.number}</p>
+            <h2 id={`${unit.id}-title`} className="text-xl font-black">
+              {unit.title}
+            </h2>
+          </div>
+          {status !== 'done' && checkpoint && (
+            <Link
+              to={`/lesson/${checkpoint.id}?testout=1`}
+              aria-label={`Test out of unit ${unit.number}`}
+              className={`shrink-0 rounded-xl border-2 border-b-4 px-3 py-1.5 text-xs font-black uppercase tracking-wide active:translate-y-px ${status === 'locked' ? 'border-locked-deep bg-surface text-ink/70' : 'border-felt-deep bg-white/15 text-white'}`}
+            >
+              Test out
+            </Link>
+          )}
+        </div>
         <p className="mt-0.5 text-sm font-semibold opacity-90">{unit.description}</p>
       </div>
       <ol className="mt-12 flex flex-col gap-6 pb-2">

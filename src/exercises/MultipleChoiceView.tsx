@@ -1,5 +1,7 @@
 import type { MultipleChoice } from '../content/schema'
 import { PlayingCard } from '../components/PlayingCard'
+import { PokerTable } from '../components/PokerTable'
+import { POSITIONS } from '../engine/positions'
 import { CardRow, ChoiceTile, type ExerciseViewProps, Prompt, SectionLabel } from './common'
 import { cardsLabel, tileState } from './helpers'
 
@@ -8,6 +10,15 @@ export function MultipleChoiceView({ exercise: e, answer, onAnswer, reveal, four
   return (
     <div className="space-y-5">
       <Prompt>{e.prompt}</Prompt>
+      {e.table && (
+        <PokerTable
+          hero={e.table.hero}
+          highlight={e.table.highlight}
+          folded={e.table.active ? POSITIONS.filter((p) => !e.table!.active!.includes(p)) : []}
+          bets={e.table.bets}
+          center={e.table.center}
+        />
+      )}
       {(e.cards || e.board) && (
         <div className="space-y-3">
           {e.cards && (

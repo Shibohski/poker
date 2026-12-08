@@ -6,7 +6,7 @@ import { Button } from '../components/Button'
 import { CheckIcon, HeartIcon } from '../components/icons'
 import { CardRow } from '../exercises/common'
 import { ExerciseView } from '../exercises/ExerciseView'
-import { type Answer, grade, type Grade, isAnswerComplete } from './grade'
+import { type Answer, grade, type Grade, initialAnswer, isAnswerComplete } from './grade'
 import { accuracy, advance, type AttemptLog, currentItem, exerciseCount, progress, type SessionState, startSession, submit } from './session'
 
 export interface LessonSummary {
@@ -117,7 +117,7 @@ function ItemStage({
   fourColor?: boolean
 }) {
   const item = currentItem(session)!
-  const [answer, setAnswer] = useState<Answer | null>(null)
+  const [answer, setAnswer] = useState<Answer | null>(() => (isExercise(item) ? initialAnswer(item) : null))
   const reveal = session.status === 'feedback' ? session.lastGrade : null
   const ready = isExercise(item) ? isAnswerComplete(item, answer) : true
 

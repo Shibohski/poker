@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { curriculum } from '../content/curriculum'
 import { findLesson } from '../content/lessons'
 import { buildItems } from '../lesson/build'
 import { LessonComplete } from '../lesson/LessonComplete'
 import { LessonPlayer, type LessonSummary } from '../lesson/LessonPlayer'
-import { OutOfHearts, RewardList } from '../lesson/SessionScreens'
+import { OutOfHearts, RewardList, TestOutFailed } from '../lesson/SessionScreens'
 import type { AttemptLog } from '../lesson/session'
 import { Bandit } from '../components/Bandit'
 import { ComingSoon } from '../components/ComingSoon'
@@ -18,6 +19,15 @@ import { NotFoundScreen } from './placeholders'
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31)
 
+/** A test-out allows this many mistakes before it ends. */
+const TEST_OUT_LIVES = 3
+
+/** Every lesson in this unit and the units before it. */
+function lessonsThrough(unitId: string): string[] {
+  const end = curriculum.findIndex((u) => u.id === unitId)
+  return curriculum.slice(0, end + 1).flatMap((u) => u.lessons.map((l) => l.id))
+}
+
 export function LessonScreen() {
   const { lessonId = '' } = useParams()
   const [params] = useSearchParams()
@@ -29,14 +39,17 @@ export function LessonScreen() {
   const items = useMemo(() => (sources ? buildItems(sources, seed) : []), [sources, seed])
   const [done, setDone] = useState<{ summary: LessonSummary; rewards: Rewards } | null>(null)
   const [outOfHearts, setOutOfHearts] = useState(false)
+  // ?testout=1 on a checkpoint: pass it to skip the whole unit (and everything before it).
+  const testOut = params.get('testout') === '1' && ref?.lesson.kind === 'checkpoint'
+  const [mistakes, setMistakes] = useState(0)
 
   const progress = useProgress()
   const loseHeart = useProgressStore((s) => s.loseHeart)
   const completeSession = useProgressStore((s) => s.completeSession)
   const { heartsEnabled, soundOn, fourColorDeck } = progress.settings
-  const hearts = heartsEnabled ? progress.hearts.count : null
-  // Decided once on entry: a lesson can't be started with zero hearts.
-  const [blocked] = useState(() => hearts === 0)
+  const hearts = testOut ? TEST_OUT_LIVES - mistakes : heartsEnabled ? progress.hearts.count : null
+  // Decided once on entry: a lesson can't be started with zero hearts (test-outs have their own lives).
+  const [blocked] = useState(() => !testOut && hearts === 0)
 
   if (!ref) return <NotFoundScreen />
 
@@ -53,6 +66,7 @@ export function LessonScreen() {
     )
   }
 
+  if (outOfHearts && testOut) return <TestOutFailed unitTitle={ref.unit.title} />
   if (blocked || outOfHearts) return <OutOfHearts hearts={progress.hearts} />
 
   if (done) {
@@ -60,7 +74,7 @@ export function LessonScreen() {
       <>
         <Confetti />
         <LessonComplete
-          title={ref.lesson.title}
+          title={testOut ? `Unit ${ref.unit.number} tested out: ${ref.unit.title}` : ref.lesson.title}
           summary={done.summary}
           xp={done.rewards.xp.total}
           hero={<Bandit mood="celebrate" size={140} />}
@@ -73,11 +87,15 @@ export function LessonScreen() {
 
   const onAttempt = (log: AttemptLog) => {
     if (soundOn) playSound(log.correct ? 'correct' : 'wrong')
-    if (!log.correct) loseHeart()
+    if (log.correct) return
+    if (testOut) setMistakes((m) => m + 1)
+    else loseHeart()
   }
 
   const onComplete = (summary: LessonSummary) => {
-    const rewards = completeSession({ kind: ref.lesson.kind === 'checkpoint' ? 'checkpoint' : 'lesson', lessonIds: [ref.lesson.id], summary })
+    const rewards = testOut
+      ? completeSession({ kind: 'testout', lessonIds: lessonsThrough(ref.unit.id), summary })
+      : completeSession({ kind: ref.lesson.kind === 'checkpoint' ? 'checkpoint' : 'lesson', lessonIds: [ref.lesson.id], summary })
     if (soundOn) playSound('complete')
     setDone({ summary, rewards })
   }

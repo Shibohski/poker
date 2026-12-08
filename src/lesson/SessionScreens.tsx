@@ -78,3 +78,25 @@ export function OutOfHearts({ hearts, onBack }: { hearts: HeartsState; onBack?: 
     </div>
   )
 }
+
+/** A test-out ended with too many mistakes. */
+export function TestOutFailed({ unitTitle }: { unitTitle: string }) {
+  return (
+    <div className="flex h-dvh flex-col" data-testid="testout-failed">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 text-center">
+        <Bandit mood="thinking" size={150} />
+        <h1 className="mt-4 text-3xl font-black">Not this time</h1>
+        <p className="mt-2 text-lg text-muted">
+          A test-out allows two mistakes. Work through <strong className="text-ink">{unitTitle}</strong> lesson by lesson, or try again any time. No hearts were lost.
+        </p>
+      </div>
+      <div className="border-t-2 border-line px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto max-w-md">
+          <Link to="/" className={buttonClass('primary', true)}>
+            Back to path
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}
